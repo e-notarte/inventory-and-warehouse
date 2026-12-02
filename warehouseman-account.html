@@ -2566,6 +2566,633 @@
       }
     }
 
+    /* ============================================================== */
+    /* OFFICIAL R-II BUILDERS MRR FORM (F-WHS-004 | REV.03)           */
+    /* ============================================================== */
+    .mrr-official-sheet {
+      background: #ffffff;
+      color: #111111;
+      font-family: Georgia, 'Times New Roman', serif;
+      padding: 6px 6px 4px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mrr-banner-img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      object-fit: contain;
+    }
+
+    .mrr-header-brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 6px 12px 5px;
+    }
+
+    .mrr-header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .mrr-header-logo {
+      block-size: 46px;
+      inline-size: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .mrr-header-title {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #111111;
+      margin: 0;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .mrr-form-rev {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #111111;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .mrr-meta-grid {
+      border: 1.5px solid #111111;
+      border-bottom: none;
+    }
+
+    .mrr-meta-top-row {
+      display: grid;
+      grid-template-columns: 60% 22% 18%;
+      border-bottom: 1.5px solid #111111;
+    }
+
+    .mrr-meta-cell {
+      padding: 5px 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-block-size: 32px;
+      min-inline-size: 0;
+    }
+
+    .mrr-meta-cell + .mrr-meta-cell {
+      border-left: 1.5px solid #111111;
+    }
+
+    .mrr-meta-lbl {
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: #111111;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mrr-meta-val-text {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #111111;
+      word-break: break-word;
+    }
+
+    .mrr-rr-no-val {
+      font-family: 'Courier New', ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #b91c1c;
+      letter-spacing: 0.8px;
+      line-height: 1;
+    }
+
+    .mrr-meta-bottom-row {
+      display: grid;
+      grid-template-columns: 60% 40%;
+    }
+
+    .mrr-supplier-cell {
+      padding: 6px 8px;
+      border-right: 1.5px solid #111111;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 6px;
+      min-inline-size: 0;
+    }
+
+    .mrr-supplier-name-val {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #111111;
+      padding: 4px 12px 0;
+      text-transform: uppercase;
+      word-break: break-word;
+    }
+
+    .mrr-right-fields {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mrr-right-field-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      min-block-size: 24px;
+    }
+
+    .mrr-right-field-row + .mrr-right-field-row {
+      border-top: 1.2px solid #111111;
+    }
+
+    .mrr-inline-meta-input {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      border: none;
+      border-bottom: 1px dashed transparent;
+      background: transparent;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #111111;
+      padding: 1px 4px;
+      outline: none;
+    }
+
+    .mrr-inline-meta-input:hover,
+    .mrr-inline-meta-input:focus {
+      border-bottom-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .mrr-table-wrap {
+      overflow-x: auto;
+    }
+
+    .mrr-official-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #111111;
+      table-layout: fixed;
+    }
+
+    .mrr-official-table thead th {
+      background: #b5b8bc;
+      color: #111111;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 5px;
+      border: 1.2px solid #111111;
+      line-height: 1.15;
+      vertical-align: middle;
+    }
+
+    .mrr-official-table tbody td {
+      border: 1.2px solid #111111;
+      padding: 3px 6px;
+      height: 25px;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-size: 0.76rem;
+      color: #111111;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    .mrr-official-table tbody td.mrr-col-no {
+      text-align: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 3px 2px;
+    }
+
+    .mrr-item-desc-main {
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.25;
+    }
+
+    .mrr-inline-code-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .mrr-inline-code-bar .slip-item-code-input {
+      width: 145px;
+      min-width: 115px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+    }
+
+    .mrr-inline-code-bar .slip-item-code-status {
+      margin-top: 0;
+      font-size: 0.62rem;
+      padding: 1px 5px;
+    }
+
+    .mrr-official-table tfoot td {
+      border: 1.2px solid #111111;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      color: #111111;
+      background: #ffffff;
+    }
+
+    .mrr-total-label-cell {
+      text-align: right;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .mrr-total-val-cell {
+      text-align: right;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .mrr-signatures-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      padding: 10px 8px 6px;
+      font-size: 0.76rem;
+    }
+
+    .mrr-sig-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mrr-sig-heading {
+      font-size: 0.76rem;
+      color: #111111;
+      margin-bottom: 18px;
+    }
+
+    .mrr-sig-name-above {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-align: center;
+      color: #111111;
+      padding-bottom: 2px;
+      border-bottom: 1.2px solid #111111;
+      min-block-size: 18px;
+    }
+
+    .mrr-sig-caption {
+      font-style: italic;
+      font-size: 0.71rem;
+      text-align: center;
+      color: #111111;
+      margin-top: 2px;
+    }
+
+    .mrr-ack-section {
+      padding: 6px 8px 10px;
+      color: #111111;
+    }
+
+    .mrr-ack-title {
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .mrr-ack-statement {
+      font-size: 0.75rem;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .mrr-ack-party-lbl {
+      font-size: 0.75rem;
+      margin-bottom: 14px;
+    }
+
+    .mrr-ack-lines-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      padding-inline: 10%;
+    }
+
+    .mrr-ack-line-box {
+      border-top: 1.2px solid #111111;
+      padding-top: 2px;
+      text-align: center;
+      font-style: italic;
+      font-size: 0.71rem;
+      color: #111111;
+    }
+
+    @media (max-width: 720px) {
+      .mrr-meta-top-row,
+      .mrr-meta-bottom-row,
+      .mrr-signatures-grid,
+      .mrr-ack-lines-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mrr-meta-cell + .mrr-meta-cell {
+        border-left: none;
+        border-top: 1.2px solid #111111;
+      }
+
+      .mrr-supplier-cell {
+        border-right: none;
+        border-bottom: 1.2px solid #111111;
+      }
+
+      .mrr-ack-lines-grid {
+        padding-inline: 0;
+        gap: 24px;
+      }
+    }
+
+    /* ============================================================== */
+    /* OFFICIAL R-II BUILDERS MIS FORM (F-WHS-001 | Rev. 01)          */
+    /* ============================================================== */
+    .mis-official-sheet {
+      background: #ffffff;
+      color: #111111;
+      font-family: Georgia, 'Times New Roman', serif;
+      padding: 10px 10px 8px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mis-header-center-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .mis-header-double-box {
+      border: 4px double #111111;
+      display: grid;
+      grid-template-columns: 38% 62%;
+      inline-size: min(440px, 100%);
+      background: #ffffff;
+    }
+
+    .mis-header-logo-pane {
+      border-right: 4px double #111111;
+      padding: 8px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .mis-header-logo-img {
+      block-size: 50px;
+      inline-size: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .mis-header-tagline {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 0.62rem;
+      color: #111111;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .mis-header-title-pane {
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.18;
+    }
+
+    .mis-header-main-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #111111;
+      text-transform: uppercase;
+    }
+
+    .mis-header-form-code {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #111111;
+      margin-top: 2px;
+    }
+
+    .mis-header-form-rev {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #111111;
+    }
+
+    .mis-date-serial-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 6px;
+      padding-inline: 2px;
+    }
+
+    .mis-inline-line-field {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: #111111;
+    }
+
+    .mis-underline-val {
+      display: inline-block;
+      min-inline-size: 145px;
+      border-bottom: 1.5px solid #111111;
+      padding: 0 8px 2px;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #111111;
+      text-align: center;
+    }
+
+    .mis-serial-underline-val {
+      display: inline-block;
+      min-inline-size: 165px;
+      border-bottom: 1.5px solid #111111;
+      padding: 0 10px 2px;
+      font-family: 'Courier New', ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 700;
+      font-size: 1.18rem;
+      color: #b91c1c;
+      letter-spacing: 0.8px;
+      text-align: center;
+      line-height: 1.05;
+    }
+
+    .mis-table-wrap {
+      overflow-x: auto;
+    }
+
+    .mis-official-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.6px solid #111111;
+      table-layout: fixed;
+    }
+
+    .mis-official-table tr.mis-meta-bar td {
+      border: 1.4px solid #111111;
+      padding: 5px 8px 8px;
+      vertical-align: top;
+      font-size: 0.86rem;
+      color: #111111;
+    }
+
+    .mis-meta-bar-flex {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-inline-size: 0;
+    }
+
+    .mis-meta-bar-val {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #111111;
+      text-transform: uppercase;
+      word-break: break-word;
+    }
+
+    .mis-official-table thead th {
+      border: 1.4px solid #111111;
+      padding: 6px 5px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #111111;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.18;
+      background: #ffffff;
+    }
+
+    .mis-official-table tbody td {
+      border: 1.3px solid #111111;
+      padding: 3px 6px;
+      height: 24px;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-size: 0.77rem;
+      color: #111111;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    .mis-official-table tfoot td {
+      border: 1.3px solid #111111;
+      padding: 4px 7px;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-size: 0.78rem;
+      color: #111111;
+      background: #f8fafc;
+    }
+
+    .mis-sig-grid {
+      display: grid;
+      grid-template-columns: 20.8% 29.2% 30.5% 19.5%;
+      border: 1.6px solid #111111;
+      border-top: none;
+    }
+
+    .mis-sig-box {
+      padding: 5px 8px 8px;
+      min-block-size: 86px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-inline-size: 0;
+    }
+
+    .mis-sig-box + .mis-sig-box {
+      border-left: 1.4px solid #111111;
+    }
+
+    .mis-sig-box-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.84rem;
+      color: #111111;
+      line-height: 1.15;
+    }
+
+    .mis-sig-box-sub {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 0.66rem;
+      color: #111111;
+      line-height: 1.15;
+    }
+
+    .mis-sig-box-name {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: #111111;
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 18px;
+      word-break: break-word;
+    }
+
+    @media (max-width: 720px) {
+      .mis-date-serial-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .mis-sig-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .mis-sig-box:nth-child(3) {
+        border-left: none;
+      }
+
+      .mis-sig-box:nth-child(3),
+      .mis-sig-box:nth-child(4) {
+        border-top: 1.4px solid #111111;
+      }
+    }
+
     @media print {
       body * {
         visibility: hidden !important;
@@ -2589,6 +3216,24 @@
         border: none !important;
         max-width: 100% !important;
         max-height: none !important;
+      }
+
+      .slip-paper {
+        padding: 4px !important;
+        overflow: visible !important;
+      }
+
+      .mrr-official-sheet {
+        padding: 0 !important;
+      }
+
+      .mrr-inline-meta-input {
+        border-bottom: none !important;
+        background: transparent !important;
+      }
+
+      .mrr-inline-meta-input::placeholder {
+        color: transparent !important;
       }
 
       .slip-actions-bar,
@@ -6211,12 +6856,23 @@
       }
     }
 
+    function onSlipRrMetaFieldChange(rrId, field, value) {
+      const r = receivingReports.find(x => x.id === rrId);
+      if (!r) return;
+      const cleanVal = String(value || '').trim();
+      r[field] = cleanVal;
+      if (field === 'receipt_no') r.dr_no = cleanVal;
+      localStorage.setItem(RR_KEY, JSON.stringify(receivingReports));
+      syncRrToMasterfile(r, 'Active');
+      sbSyncBackground(() => sbUpsertRows('receiving_reports', [r], mapRrToSbFull, mapRrToSbCore, 'id'));
+    }
+
     function openDocumentSlip(type, id) {
       const container = document.getElementById('documentSlipContent');
       if (!container) return;
 
       const modalBox = document.getElementById('documentSlipModalBox');
-      if (modalBox) modalBox.style.maxWidth = type === 'rr' ? '780px' : '680px';
+      if (modalBox) modalBox.style.maxWidth = (type === 'rr' || type === 'mis') ? '960px' : '680px';
       if (type === 'rr') populateSlipItemCodeDatalist();
 
       let badgeText = 'WAREHOUSE SLIP';
@@ -6236,10 +6892,12 @@
       let rrRecord = null;
       let rrTarget = null;
       let rrNormalizedType = '';
+      let misRecord = null;
 
       if (type === 'mis') {
         const m = materialIssuances.find(x => x.id === id);
         if (!m) return;
+        misRecord = m;
         badgeText = 'MATERIAL ISSUANCE SLIP';
         docNo = m.mis_no || 'MIS';
         titleText = 'STATEMENT OF MATERIAL ISSUANCE';
@@ -6459,6 +7117,393 @@
         </div>
         <div id="slipRecordStatusBanner" class="slip-record-banner no-print"></div>
       `) : '';
+
+      if (type === 'rr') {
+        const rrDisplayNo = String(rrRecord.rr_no || '').replace(/^RR[\s\-]*/i, '').trim() || (rrRecord.rr_no || '—');
+        const rrProjectDisplay = rrRecord.project && rrRecord.department && rrRecord.project.toLowerCase() !== rrRecord.department.toLowerCase()
+          ? `${rrRecord.project} / ${rrRecord.department}`
+          : (rrRecord.project || rrRecord.department || 'Head Office');
+        const rrReceiptVal = rrRecord.receipt_no || rrRecord.dr_no || '';
+        const rrInvoiceVal = rrRecord.invoice_no || '';
+        const rrVendorIdVal = rrRecord.vendor_id || '';
+        const rrTermsVal = rrRecord.terms || '';
+        const totalRowsCount = Math.max(10, items.length);
+
+        const mrrRowsHtml = Array.from({ length: totalRowsCount }, (_, idx) => {
+          const it = items[idx];
+          if (!it) {
+            return `
+              <tr>
+                <td class="mrr-col-no">${idx + 1}</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            `;
+          }
+          const q = parseFloat(it.qty) || 0;
+          const c = parseFloat(it.cost) || 0;
+          const rt = it.rowTotal !== undefined ? parseFloat(it.rowTotal) : (q * c);
+          const poRefVal = it.po_ref || (idx === 0 ? (rrRecord.po_no || '') : '');
+          const codeEditorHtml = rrRecord._isArchivedBackup
+            ? (it.item_code ? `<div class="mrr-inline-code-bar no-print"><span style="font-family:monospace; font-size:0.68rem; font-weight:700; color:#0284c7;">Code: ${escapeHtml(it.item_code)}</span></div>` : '')
+            : `
+              <div class="mrr-inline-code-bar no-print">
+                <input type="text"
+                  class="slip-item-code-input"
+                  id="slipItemCodeInput_${idx}"
+                  data-row-idx="${idx}"
+                  value="${escapeHtml(it.item_code || '')}"
+                  list="slipItemCodeList"
+                  placeholder="Enter Item Code..."
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="${idx < items.length - 1 ? 'next' : 'done'}"
+                  aria-label="Item Code for ${escapeHtml(it.desc || 'Item')}"
+                  onchange="onSlipItemCodeChange('${rrRecord.id}', ${idx}, this.value)"
+                  onkeydown="onSlipItemCodeKeyDown(event, '${rrRecord.id}', ${idx}, ${items.length})">
+                <span id="slipRowStatus_${idx}" class="slip-item-code-status ${it.posted_target ? 'recorded' : 'pending'}">
+                  ${it.posted_target ? `<i class="fa-solid fa-circle-check"></i> ${escapeHtml(getRegistryTargetLabel(it.posted_target))}` : 'Pending Item Code'}
+                </span>
+              </div>
+            `;
+
+          return `
+            <tr>
+              <td class="mrr-col-no">${idx + 1}</td>
+              <td>
+                <div class="mrr-item-desc-main">${escapeHtml(it.desc || 'Item')}</div>
+                ${codeEditorHtml}
+              </td>
+              <td style="text-align:center; font-weight:600;">${escapeHtml(poRefVal)}</td>
+              <td style="text-align:center; font-weight:600;">${q}</td>
+              <td style="text-align:center; text-transform:uppercase; font-weight:600;">${escapeHtml(it.uom || 'PCS')}</td>
+              <td style="text-align:right; font-weight:600;">${formatCurrency(c)}</td>
+              <td style="text-align:right; font-weight:700;">${formatCurrency(rt)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const metaDisabledAttr = rrRecord._isArchivedBackup ? 'readonly' : '';
+
+        container.innerHTML = `
+          ${rrEntryToolbarHtml}
+
+          <div class="mrr-official-sheet">
+            <!-- Official Top Header Banner -->
+            <img src="header.png" alt="" class="mrr-banner-img" onerror="this.style.display='none'">
+
+            <!-- Brand Logo, Title, Form Code -->
+            <div class="mrr-header-brand-row">
+              <div class="mrr-header-left">
+                <img src="RII_Logo.png" alt="R-II Builders, Inc." class="mrr-header-logo" onerror="this.style.display='none'">
+                <h3 class="mrr-header-title">RECEIVING REPORT</h3>
+              </div>
+              <div class="mrr-form-rev">F-WHS-004 | REV.03 | 08/16/2024</div>
+            </div>
+
+            <!-- Meta Info Box matching MRR.jpg -->
+            <div class="mrr-meta-grid">
+              <div class="mrr-meta-top-row">
+                <div class="mrr-meta-cell">
+                  <span class="mrr-meta-lbl">PROJECT NAME:</span>
+                  <span class="mrr-meta-val-text">${escapeHtml(rrProjectDisplay)}</span>
+                </div>
+                <div class="mrr-meta-cell">
+                  <span class="mrr-meta-lbl">Date:</span>
+                  <span class="mrr-meta-val-text">${escapeHtml(formatDisplayDate(rrRecord.date))}</span>
+                </div>
+                <div class="mrr-meta-cell" style="justify-content:space-between;">
+                  <span class="mrr-meta-lbl">RR No.</span>
+                  <span class="mrr-rr-no-val">${escapeHtml(rrDisplayNo)}</span>
+                </div>
+              </div>
+
+              <div class="mrr-meta-bottom-row">
+                <div class="mrr-supplier-cell">
+                  <span class="mrr-meta-lbl">SUPPLIER NAME:</span>
+                  <div class="mrr-supplier-name-val">${escapeHtml(rrRecord.supplier_name || '—')}</div>
+                </div>
+                <div class="mrr-right-fields">
+                  <div class="mrr-right-field-row">
+                    <span class="mrr-meta-lbl">Receipt No.:</span>
+                    <input type="text" class="mrr-inline-meta-input" value="${escapeHtml(rrReceiptVal)}" placeholder="—" ${metaDisabledAttr}
+                      onchange="onSlipRrMetaFieldChange('${rrRecord.id}', 'receipt_no', this.value)" aria-label="Receipt Number">
+                  </div>
+                  <div class="mrr-right-field-row">
+                    <span class="mrr-meta-lbl">Invoice No.:</span>
+                    <input type="text" class="mrr-inline-meta-input" value="${escapeHtml(rrInvoiceVal)}" placeholder="—" ${metaDisabledAttr}
+                      onchange="onSlipRrMetaFieldChange('${rrRecord.id}', 'invoice_no', this.value)" aria-label="Invoice Number">
+                  </div>
+                  <div class="mrr-right-field-row">
+                    <span class="mrr-meta-lbl">Vendor ID:</span>
+                    <input type="text" class="mrr-inline-meta-input" value="${escapeHtml(rrVendorIdVal)}" placeholder="—" ${metaDisabledAttr}
+                      onchange="onSlipRrMetaFieldChange('${rrRecord.id}', 'vendor_id', this.value)" aria-label="Vendor ID">
+                  </div>
+                  <div class="mrr-right-field-row">
+                    <span class="mrr-meta-lbl">Terms:</span>
+                    <input type="text" class="mrr-inline-meta-input" value="${escapeHtml(rrTermsVal)}" placeholder="—" ${metaDisabledAttr}
+                      onchange="onSlipRrMetaFieldChange('${rrRecord.id}', 'terms', this.value)" aria-label="Payment Terms">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7-Column Official Receiving Report Table -->
+            <div class="mrr-table-wrap">
+              <table class="mrr-official-table">
+                <thead>
+                  <tr>
+                    <th style="width:4.5%;">No.</th>
+                    <th style="width:35.5%;">ITEM</th>
+                    <th style="width:15%;">PURCHASE ORDER<br>REFERENCE</th>
+                    <th style="width:8%;">QTY</th>
+                    <th style="width:11%;">UOM</th>
+                    <th style="width:12%;">UNIT PRICE</th>
+                    <th style="width:14%;">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${mrrRowsHtml}
+                </tbody>
+                <tfoot>
+                  ${slipDiscount > 0 ? `
+                    <tr>
+                      <td colspan="6" class="mrr-total-label-cell" style="font-weight:600; color:#475569;">GROSS SUBTOTAL</td>
+                      <td class="mrr-total-val-cell" style="font-weight:600; color:#1e293b;">${formatCurrency(computedTotal)}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="6" class="mrr-total-label-cell" style="color:#b91c1c;">LESS DISCOUNT</td>
+                      <td class="mrr-total-val-cell" style="color:#b91c1c;">- ${formatCurrency(slipDiscount)}</td>
+                    </tr>
+                  ` : ''}
+                  <tr>
+                    <td colspan="6" class="mrr-total-label-cell">TOTAL AMOUNT</td>
+                    <td class="mrr-total-val-cell">${formatCurrency(grandTotal)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <!-- 3-Column Signatories matching MRR.jpg -->
+            <div class="mrr-signatures-grid">
+              <div class="mrr-sig-col">
+                <div class="mrr-sig-heading">${escapeHtml(sigLeft.label)}</div>
+                <div class="mrr-sig-name-above">${escapeHtml(sigLeft.name)}</div>
+                <div class="mrr-sig-caption">(Printed Name &amp; Signature)</div>
+              </div>
+              <div class="mrr-sig-col">
+                <div class="mrr-sig-heading">${escapeHtml(sigCenter.label)}</div>
+                <div class="mrr-sig-name-above">${escapeHtml(sigCenter.name)}</div>
+                <div class="mrr-sig-caption">(Printed Name &amp; Signature)</div>
+              </div>
+              <div class="mrr-sig-col">
+                <div class="mrr-sig-heading">${escapeHtml(sigRight.label)}</div>
+                <div class="mrr-sig-name-above">${escapeHtml(sigRight.name)}</div>
+                <div class="mrr-sig-caption">(Printed Name &amp; Signature)</div>
+              </div>
+            </div>
+
+            <!-- Acknowledgement for Assets Only matching MRR.jpg -->
+            <div class="mrr-ack-section">
+              <div class="mrr-ack-title">ACKNOWLEDGEMENT FOR ASSETS ONLY</div>
+              <div class="mrr-ack-statement">We acknowledged receipt of the above items in good condition and in accordance with our specifications requested.</div>
+              <div class="mrr-ack-party-lbl">Requesting Party</div>
+              <div class="mrr-ack-lines-grid">
+                <div class="mrr-ack-line-box">(Printed Name &amp; Signature)</div>
+                <div class="mrr-ack-line-box">Date Received</div>
+              </div>
+            </div>
+
+            <!-- Official Bottom Footer Banner -->
+            <img src="bottom.png" alt="" class="mrr-banner-img" onerror="this.style.display='none'">
+          </div>
+
+          <div class="slip-actions-bar no-print" style="margin-top:14px;">
+            ${!rrRecord._isArchivedBackup ? `
+              <button type="button" class="btn-slip-action btn-slip-record" onclick="saveAndRecordRrSlip('${rrRecord.id}')">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Record Item Code
+              </button>
+            ` : ''}
+            <button type="button" class="btn-slip-action" onclick="printDocumentSlip()">
+              <i class="fa-solid fa-print"></i> Print Slip
+            </button>
+            <button type="button" class="btn-slip-action" onclick="closeModal('documentSlipModal')" style="background:#1e3a5f;">
+              Close
+            </button>
+          </div>
+        `;
+
+        openModal('documentSlipModal');
+        return;
+      }
+
+      if (type === 'mis') {
+        const misDisplayNo = String(misRecord.mis_no || '').replace(/^MIS[\s\-]*/i, '').trim() || (misRecord.mis_no || '—');
+        const misPurposeFull = [
+          misRecord.purpose || '',
+          misRecord.tagged_plate && misRecord.tagged_plate !== 'N/A' ? `Plate: ${misRecord.tagged_plate}` : ''
+        ].filter(Boolean).join(' • ');
+        const misRowCount = Math.max(11, items.length);
+
+        const misRowsHtml = Array.from({ length: misRowCount }, (_, idx) => {
+          const it = items[idx];
+          if (!it) {
+            return `
+              <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            `;
+          }
+          const q = parseFloat(it.qty) || 0;
+          const c = parseFloat(it.cost) || 0;
+          const rt = it.rowTotal !== undefined ? parseFloat(it.rowTotal) : (q * c);
+          const uomStr = String(it.uom || 'PCS').toUpperCase();
+          const costCodeStr = it.cost_code || it.item_code || '';
+          const rowPurpose = it.purpose || (idx === 0 ? misPurposeFull : '');
+
+          return `
+            <tr>
+              <td style="text-align:center; font-weight:600;">${idx + 1}</td>
+              <td style="font-weight:700;">${escapeHtml(it.desc || 'Issued Material')}</td>
+              <td style="text-align:center; font-family:monospace; font-weight:600;">${escapeHtml(costCodeStr)}</td>
+              <td style="text-align:center; font-weight:600;">${q} ${escapeHtml(uomStr)}</td>
+              <td style="text-align:right; font-weight:600;">${formatCurrency(c)}</td>
+              <td style="text-align:right; font-weight:700;">${formatCurrency(rt)}</td>
+              <td style="font-size:0.73rem;">${escapeHtml(rowPurpose)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="mis-official-sheet">
+            <!-- Centered Double-Bordered Header Box matching MIS.jpg -->
+            <div class="mis-header-center-wrap">
+              <div class="mis-header-double-box">
+                <div class="mis-header-logo-pane">
+                  <img src="RII_Logo.png" alt="R-II Builders, Inc." class="mis-header-logo-img" onerror="this.style.display='none'">
+                  <div class="mis-header-tagline">Building Better Lives</div>
+                </div>
+                <div class="mis-header-title-pane">
+                  <div class="mis-header-main-title">MATERIAL</div>
+                  <div class="mis-header-main-title">ISSUANCE SLIP</div>
+                  <div class="mis-header-form-code">F-WHS-001</div>
+                  <div class="mis-header-form-rev">Rev. 01 07/30/2021</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Date & Serial No. Row matching MIS.jpg -->
+            <div class="mis-date-serial-row">
+              <div class="mis-inline-line-field">
+                <span>Date &nbsp;:</span>
+                <span class="mis-underline-val">${escapeHtml(formatDisplayDate(misRecord.date))}</span>
+              </div>
+              <div class="mis-inline-line-field">
+                <span>Serial No.</span>
+                <span class="mis-serial-underline-val">${escapeHtml(misDisplayNo)}</span>
+              </div>
+            </div>
+
+            <!-- Official 7-Column MIS Table matching MIS.jpg -->
+            <div class="mis-table-wrap">
+              <table class="mis-official-table">
+                <thead>
+                  <tr class="mis-meta-bar">
+                    <td colspan="3">
+                      <div class="mis-meta-bar-flex">
+                        <span>Project:</span>
+                        <span class="mis-meta-bar-val">${escapeHtml(misRecord.project_dept || 'Admin')}</span>
+                      </div>
+                    </td>
+                    <td colspan="4">
+                      <div class="mis-meta-bar-flex">
+                        <span>Issued To:</span>
+                        <span class="mis-meta-bar-val">${escapeHtml(misRecord.recipient_name || '—')}</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th style="width:7.5%;">Item<br>No.</th>
+                    <th style="width:29.5%;">Description</th>
+                    <th style="width:13%;">Cost Code</th>
+                    <th style="width:13%;">Quantity</th>
+                    <th style="width:7.5%;">Unit<br>Cost</th>
+                    <th style="width:10%;">Amount</th>
+                    <th style="width:19.5%;">Purpose Charged To</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${misRowsHtml}
+                </tbody>
+                ${items.length > 1 ? `
+                  <tfoot>
+                    <tr>
+                      <td colspan="5" style="text-align:right; font-family:Georgia, 'Times New Roman', serif; font-weight:700;">TOTAL AMOUNT</td>
+                      <td style="text-align:right; font-weight:800;">${formatCurrency(grandTotal)}</td>
+                      <td></td>
+                    </tr>
+                  </tfoot>
+                ` : ''}
+              </table>
+
+              <!-- 4-Column Flush Signature Boxes matching MIS.jpg -->
+              <div class="mis-sig-grid">
+                <div class="mis-sig-box">
+                  <div>
+                    <div class="mis-sig-box-title">Warehouse Man:</div>
+                    <div class="mis-sig-box-sub">(Signature Over Printed Name)</div>
+                  </div>
+                  <div class="mis-sig-box-name">${escapeHtml(sigLeft.name)}</div>
+                </div>
+                <div class="mis-sig-box">
+                  <div>
+                    <div class="mis-sig-box-title">Project Engineer:</div>
+                    <div class="mis-sig-box-sub">(Signature Over Printed Name)</div>
+                  </div>
+                  <div class="mis-sig-box-name">${escapeHtml(sigCenter.name)}</div>
+                </div>
+                <div class="mis-sig-box">
+                  <div>
+                    <div class="mis-sig-box-title">Project Manager:</div>
+                    <div class="mis-sig-box-sub">(Signature Over Printed Name)</div>
+                  </div>
+                  <div class="mis-sig-box-name">${escapeHtml(sigRight.name)}</div>
+                </div>
+                <div class="mis-sig-box">
+                  <div>
+                    <div class="mis-sig-box-title">Received By:</div>
+                    <div class="mis-sig-box-sub">(Signature Over Printed Name)</div>
+                  </div>
+                  <div class="mis-sig-box-name">${escapeHtml(misRecord.recipient_name || '')}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slip-actions-bar no-print" style="margin-top:14px;">
+            <button type="button" class="btn-slip-action" onclick="printDocumentSlip()">
+              <i class="fa-solid fa-print"></i> Print Slip
+            </button>
+            <button type="button" class="btn-slip-action" onclick="closeModal('documentSlipModal')" style="background:#1e3a5f;">
+              Close
+            </button>
+          </div>
+        `;
+
+        openModal('documentSlipModal');
+        return;
+      }
 
       container.innerHTML = `
         <div class="slip-top-header">
