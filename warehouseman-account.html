@@ -1330,7 +1330,7 @@
       letter-spacing: 0.5px;
     }
 
-    
+
     .po-totals-summary-block {
       display: flex;
       flex-direction: column;
@@ -2646,7 +2646,7 @@
       min-inline-size: 0;
     }
 
-    .mrr-meta-cell + .mrr-meta-cell {
+    .mrr-meta-cell+.mrr-meta-cell {
       border-left: 1.5px solid #111111;
     }
 
@@ -2713,7 +2713,7 @@
       min-block-size: 24px;
     }
 
-    .mrr-right-field-row + .mrr-right-field-row {
+    .mrr-right-field-row+.mrr-right-field-row {
       border-top: 1.2px solid #111111;
     }
 
@@ -2780,33 +2780,77 @@
       padding: 3px 2px;
     }
 
+    .mrr-item-cell-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+
     .mrr-item-desc-main {
       font-weight: 700;
       color: #111111;
       line-height: 1.25;
+      flex: 1 1 auto;
+      min-inline-size: 0;
     }
 
     .mrr-inline-code-bar {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 3px;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .mrr-inline-code-bar .slip-item-code-input {
-      width: 145px;
-      min-width: 115px;
-      padding: 2px 6px;
-      font-size: 0.7rem;
+      width: 122px;
+      min-width: 96px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #172e54;
+      background: transparent;
+      border: 1px dashed transparent;
       border-radius: 4px;
-      border: 1px solid #94a3b8;
+      text-align: right;
+    }
+
+    .mrr-inline-code-bar .slip-item-code-input:placeholder-shown {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      text-align: left;
+    }
+
+    .mrr-inline-code-bar .slip-item-code-input:hover,
+    .mrr-inline-code-bar .slip-item-code-input:focus {
+      border-style: solid;
+      border-color: #172e54;
+      background: #f0f9ff;
     }
 
     .mrr-inline-code-bar .slip-item-code-status {
       margin-top: 0;
       font-size: 0.62rem;
       padding: 1px 5px;
+    }
+
+    .mrr-inline-code-bar .slip-item-code-status.recorded-compact {
+      background: transparent;
+      border: none;
+      color: #059669;
+      padding: 0 2px;
+      font-size: 0.72rem;
+    }
+
+    .mrr-item-code-print-only {
+      display: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #172e54;
+      white-space: nowrap;
     }
 
     .mrr-official-table tfoot td {
@@ -2910,6 +2954,7 @@
     }
 
     @media (max-width: 720px) {
+
       .mrr-meta-top-row,
       .mrr-meta-bottom-row,
       .mrr-signatures-grid,
@@ -2917,7 +2962,7 @@
         grid-template-columns: 1fr;
       }
 
-      .mrr-meta-cell + .mrr-meta-cell {
+      .mrr-meta-cell+.mrr-meta-cell {
         border-left: none;
         border-top: 1.2px solid #111111;
       }
@@ -3143,7 +3188,7 @@
       min-inline-size: 0;
     }
 
-    .mis-sig-box + .mis-sig-box {
+    .mis-sig-box+.mis-sig-box {
       border-left: 1.4px solid #111111;
     }
 
@@ -3241,7 +3286,8 @@
         display: none !important;
       }
 
-      .slip-item-code-print-only {
+      .slip-item-code-print-only,
+      .mrr-item-code-print-only {
         display: inline !important;
       }
     }
@@ -3714,7 +3760,8 @@
                     </label>
                     <div class="po-discount-input-wrap">
                       <span class="po-discount-prefix">-₱</span>
-                      <input type="number" id="poDiscountInput" class="po-discount-input" min="0" step="0.01" placeholder="0.00" oninput="calcPoFormTotals()">
+                      <input type="number" id="poDiscountInput" class="po-discount-input" min="0" step="0.01"
+                        placeholder="0.00" oninput="calcPoFormTotals()">
                     </div>
                   </div>
                   <div class="po-gt-group" style="margin-top:2px;">
@@ -3948,7 +3995,8 @@
                     </label>
                     <div class="po-discount-input-wrap">
                       <span class="po-discount-prefix">-₱</span>
-                      <input type="number" id="mrrDiscountInput" class="po-discount-input" min="0" step="0.01" placeholder="0.00" oninput="calcMrrFormTotals()">
+                      <input type="number" id="mrrDiscountInput" class="po-discount-input" min="0" step="0.01"
+                        placeholder="0.00" oninput="calcMrrFormTotals()">
                     </div>
                   </div>
                   <div class="po-gt-group" style="margin-top:2px;">
@@ -4099,7 +4147,8 @@
                 <label for="pcPayee">
                   <i class="fa-solid fa-user-tag"></i> Payee / Supplier Name <span class="po-req">*</span>
                 </label>
-                <input type="text" id="pcPayee" class="form-control-neat" placeholder="Enter Payee or Supplier Name" required>
+                <input type="text" id="pcPayee" class="form-control-neat" placeholder="Enter Payee or Supplier Name"
+                  required>
               </div>
 
               <!-- EXPENSE ACCOUNT / ITEM TYPE -->
@@ -4191,7 +4240,8 @@
                 <input type="text" id="pcSearchInput" placeholder="Search PCV, Payee, item, type..."
                   oninput="renderPettyCashTable()">
               </div>
-              <select id="pcMonthFilter" onchange="onMonthFilterChange('pcMonthFilter', 'pcDateFilter', renderPettyCashTable)"
+              <select id="pcMonthFilter"
+                onchange="onMonthFilterChange('pcMonthFilter', 'pcDateFilter', renderPettyCashTable)"
                 class="form-control-neat" style="width:auto; height:38px; min-width:130px;"
                 aria-label="Filter Petty Cash by month">
                 <option value="ALL">All Months</option>
@@ -4241,7 +4291,8 @@
             </div>
             <div class="rr-notice-text">
               <div class="rr-notice-title">All Petty Cash Vouchers Recorded &amp; Accounted</div>
-              <div class="rr-notice-desc">Disbursement entries are stored in the Masterfile Register and routed to respective accounting cost centers.</div>
+              <div class="rr-notice-desc">Disbursement entries are stored in the Masterfile Register and routed to
+                respective accounting cost centers.</div>
             </div>
           </div>
         </div>
@@ -6654,18 +6705,22 @@
     }
 
     function updateSlipRowUiStatus(rowIdx, itemCode, target, isCleared = false) {
+      const cleanCode = String(itemCode || '').trim();
       const printSpan = document.getElementById(`slipItemCodePrint_${rowIdx}`);
-      if (printSpan) printSpan.textContent = itemCode || '—';
+      if (printSpan) printSpan.textContent = cleanCode;
       const statusEl = document.getElementById(`slipRowStatus_${rowIdx}`);
       if (!statusEl) return;
-      if (!itemCode || isCleared) {
+      if (!cleanCode || isCleared) {
         statusEl.className = 'slip-item-code-status pending no-print';
+        statusEl.title = 'Enter an Item Code to record this item';
         statusEl.innerHTML = 'Pending Item Code';
       } else if (target) {
-        statusEl.className = 'slip-item-code-status recorded no-print';
-        statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${escapeHtml(target.label)}`;
+        statusEl.className = 'slip-item-code-status recorded recorded-compact no-print';
+        statusEl.title = `Recorded in ${target.label}`;
+        statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
       } else {
         statusEl.className = 'slip-item-code-status pending no-print';
+        statusEl.title = 'Select an Item Type above to route this item';
         statusEl.innerHTML = 'Select Item Type';
       }
     }
@@ -7148,17 +7203,32 @@
           const c = parseFloat(it.cost) || 0;
           const rt = it.rowTotal !== undefined ? parseFloat(it.rowTotal) : (q * c);
           const poRefVal = it.po_ref || (idx === 0 ? (rrRecord.po_no || '') : '');
+          const cleanItemCode = String(it.item_code || '').trim();
+          const resolvedTargetLabel = it.posted_target
+            ? getRegistryTargetLabel(it.posted_target)
+            : (rrTarget ? rrTarget.label : '');
+          const isCodeAssigned = cleanItemCode.length > 0;
+          const statusClass = !isCodeAssigned
+            ? 'slip-item-code-status pending no-print'
+            : (resolvedTargetLabel ? 'slip-item-code-status recorded recorded-compact no-print' : 'slip-item-code-status pending no-print');
+          const statusTitle = !isCodeAssigned
+            ? 'Enter an Item Code to record this item'
+            : (resolvedTargetLabel ? `Recorded in ${resolvedTargetLabel}` : 'Select an Item Type above to route this item');
+          const statusHtml = !isCodeAssigned
+            ? 'Pending Item Code'
+            : (resolvedTargetLabel ? `<i class="fa-solid fa-circle-check"></i>` : 'Select Item Type');
+
           const codeEditorHtml = rrRecord._isArchivedBackup
-            ? (it.item_code ? `<div class="mrr-inline-code-bar no-print"><span style="font-family:monospace; font-size:0.68rem; font-weight:700; color:#0284c7;">Code: ${escapeHtml(it.item_code)}</span></div>` : '')
+            ? (cleanItemCode ? `<span class="mrr-inline-code-bar"><span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.72rem; font-weight:700; color:#172e54;">${escapeHtml(cleanItemCode)}</span></span>` : '')
             : `
-              <div class="mrr-inline-code-bar no-print">
+              <span class="mrr-inline-code-bar">
                 <input type="text"
-                  class="slip-item-code-input"
+                  class="slip-item-code-input no-print"
                   id="slipItemCodeInput_${idx}"
                   data-row-idx="${idx}"
-                  value="${escapeHtml(it.item_code || '')}"
+                  value="${escapeHtml(cleanItemCode)}"
                   list="slipItemCodeList"
-                  placeholder="Enter Item Code..."
+                  placeholder="+ Item Code"
                   autocorrect="off"
                   autocapitalize="none"
                   spellcheck="false"
@@ -7166,18 +7236,21 @@
                   aria-label="Item Code for ${escapeHtml(it.desc || 'Item')}"
                   onchange="onSlipItemCodeChange('${rrRecord.id}', ${idx}, this.value)"
                   onkeydown="onSlipItemCodeKeyDown(event, '${rrRecord.id}', ${idx}, ${items.length})">
-                <span id="slipRowStatus_${idx}" class="slip-item-code-status ${it.posted_target ? 'recorded' : 'pending'}">
-                  ${it.posted_target ? `<i class="fa-solid fa-circle-check"></i> ${escapeHtml(getRegistryTargetLabel(it.posted_target))}` : 'Pending Item Code'}
+                <span id="slipItemCodePrint_${idx}" class="mrr-item-code-print-only">${escapeHtml(cleanItemCode)}</span>
+                <span id="slipRowStatus_${idx}" class="${statusClass}" title="${escapeHtml(statusTitle)}">
+                  ${statusHtml}
                 </span>
-              </div>
+              </span>
             `;
 
           return `
             <tr>
               <td class="mrr-col-no">${idx + 1}</td>
               <td>
-                <div class="mrr-item-desc-main">${escapeHtml(it.desc || 'Item')}</div>
-                ${codeEditorHtml}
+                <div class="mrr-item-cell-row">
+                  <span class="mrr-item-desc-main">${escapeHtml(it.desc || 'Item')}</span>
+                  ${codeEditorHtml}
+                </div>
               </td>
               <td style="text-align:center; font-weight:600;">${escapeHtml(poRefVal)}</td>
               <td style="text-align:center; font-weight:600;">${q}</td>
@@ -7624,7 +7697,7 @@
       document.querySelectorAll('.slip-item-code-input').forEach(inp => {
         const idx = inp.dataset.rowIdx;
         const printSpan = document.getElementById(`slipItemCodePrint_${idx}`);
-        if (printSpan) printSpan.textContent = inp.value.trim() || '—';
+        if (printSpan) printSpan.textContent = inp.value.trim();
       });
       window.print();
     }
@@ -12163,16 +12236,16 @@
       }
 
       // Sync PCV Department select
-        const pcDeptSelect = document.getElementById('pcDepartment');
-        if (pcDeptSelect && regDepartments.length > 0) {
-          const curVal = pcDeptSelect.value;
-          const opts = ['<option value="" disabled selected>-- Select Department --</option>']
-            .concat(regDepartments.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`));
-          pcDeptSelect.innerHTML = opts.join('');
-          if (curVal) pcDeptSelect.value = curVal;
-        }
+      const pcDeptSelect = document.getElementById('pcDepartment');
+      if (pcDeptSelect && regDepartments.length > 0) {
+        const curVal = pcDeptSelect.value;
+        const opts = ['<option value="" disabled selected>-- Select Department --</option>']
+          .concat(regDepartments.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`));
+        pcDeptSelect.innerHTML = opts.join('');
+        if (curVal) pcDeptSelect.value = curVal;
+      }
 
-        // 3. Sync Supplies Request Dept select
+      // 3. Sync Supplies Request Dept select
       const supDept = document.getElementById('mSupDept');
       if (supDept && regDepartments.length > 0) {
         const curVal = supDept.value;
