@@ -24,7 +24,7 @@ function parseExcelDate(val) {
   }
   const s = String(val).trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  
+
   // Try parsing date string like DD-MMM-YYYY or MM/DD/YYYY
   const parsed = Date.parse(s);
   if (!isNaN(parsed)) {
@@ -45,14 +45,14 @@ function findTargetFile(argFile) {
   if (argFile && fs.existsSync(argFile)) {
     return argFile;
   }
-  
+
   const files = fs.readdirSync('.');
   const excelFiles = files.filter(f => /\.(xlsx|xls|csv)$/i.test(f) && !f.startsWith('~$'));
-  
+
   // Look for MIS-specific names first
   const misMatch = excelFiles.find(f => /mis|issuance|release/i.test(f));
   if (misMatch) return misMatch;
-  
+
   return excelFiles[0] || null;
 }
 
@@ -145,7 +145,7 @@ async function main() {
   const colDept = normKeyMap[findBestColumn(normKeys, ['department', 'dept', 'office', 'section', 'division'])];
   const colPurpose = normKeyMap[findBestColumn(normKeys, ['purpose', 'remarks', 'notes', 'reason', 'particulars', 'description_of_work'])];
   const colPlate = normKeyMap[findBestColumn(normKeys, ['plate', 'plate_no', 'tagged_equipment', 'equipment', 'vehicle', 'truck_no', 'equipment_plate'])];
-  
+
   const colItemDesc = normKeyMap[findBestColumn(normKeys, ['item_description', 'description', 'item_desc', 'particulars', 'item_name', 'materials', 'items', 'item'])];
   const colItemCode = normKeyMap[findBestColumn(normKeys, ['item_code', 'code', 'stock_code', 'stock_no', 'part_no'])];
   const colQty = normKeyMap[findBestColumn(normKeys, ['qty', 'quantity', 'issued_qty', 'qty_issued', 'amount_qty'])];
