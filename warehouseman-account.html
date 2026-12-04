@@ -6118,6 +6118,7 @@
     let vehiclePmsRecords = [];
     let editingPoId = null;
     let editingRrId = null;
+    let editingMisId = null;
     let capexRecords = [];
     let pettyCashVouchers = [];
     let editingPcvId = null;
@@ -9784,11 +9785,18 @@
       const rowIdx = tbody.children.length + 1;
       const tr = document.createElement('tr');
       tr.className = 'mis-item-row';
+      if (itemData.item_code) tr.dataset.itemCode = itemData.item_code;
+      const uomChoices = ['Pcs', 'Box', 'Ream', 'Roll', 'Set', 'Kg', 'Mtr', 'Ltr', 'Pack', 'Unit', 'Drum', 'Pair'];
+      const rawUom = String(itemData.uom || 'Pcs').trim() || 'Pcs';
+      const matchedUom = uomChoices.find(u => u.toLowerCase() === rawUom.toLowerCase());
+      const finalUomList = matchedUom ? uomChoices : [...uomChoices, rawUom];
+      const selectedUom = matchedUom || rawUom;
+      const uomOptionsHtml = finalUomList.map(u => `<option value="${escapeHtml(u)}" ${u === selectedUom ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('');
       tr.innerHTML = `
         <td style="text-align:center;"><span class="po-item-idx">${rowIdx}</span></td>
         <td>
           <input type="text" class="form-control-neat mis-item-desc" list="misInventoryCatalogDatalist"
-            placeholder="Type or select warehouse item..." value="${escapeHtml(itemData.desc || '')}"
+            placeholder="Type or select warehouse item..." value="${escapeHtml(itemData.desc || itemData.description || '')}"
             oninput="onMisItemRowDescInput(this)" onchange="onMisItemRowDescChange(this)" required>
         </td>
         <td style="text-align:center;">
@@ -9797,23 +9805,12 @@
         </td>
         <td>
           <select class="form-control-neat mis-item-uom" onchange="calcMisFormTotals()">
-            <option value="Pcs" ${itemData.uom === 'Pcs' || !itemData.uom ? 'selected' : ''}>Pcs</option>
-            <option value="Box" ${itemData.uom === 'Box' ? 'selected' : ''}>Box</option>
-            <option value="Ream" ${itemData.uom === 'Ream' ? 'selected' : ''}>Ream</option>
-            <option value="Roll" ${itemData.uom === 'Roll' ? 'selected' : ''}>Roll</option>
-            <option value="Set" ${itemData.uom === 'Set' ? 'selected' : ''}>Set</option>
-            <option value="Kg" ${itemData.uom === 'Kg' ? 'selected' : ''}>Kg</option>
-            <option value="Mtr" ${itemData.uom === 'Mtr' ? 'selected' : ''}>Mtr</option>
-            <option value="Ltr" ${itemData.uom === 'Ltr' ? 'selected' : ''}>Ltr</option>
-            <option value="Pack" ${itemData.uom === 'Pack' ? 'selected' : ''}>Pack</option>
-            <option value="Unit" ${itemData.uom === 'Unit' ? 'selected' : ''}>Unit</option>
-            <option value="Drum" ${itemData.uom === 'Drum' ? 'selected' : ''}>Drum</option>
-            <option value="Pair" ${itemData.uom === 'Pair' ? 'selected' : ''}>Pair</option>
+            ${uomOptionsHtml}
           </select>
         </td>
         <td>
           <input type="number" step="0.01" class="form-control-neat mis-item-cost"
-            value="${itemData.cost !== undefined ? itemData.cost : '0.00'}" style="text-align:right;"
+            value="${itemData.cost !== undefined ? itemData.cost : (itemData.unit_cost !== undefined ? itemData.unit_cost : '0.00')}" style="text-align:right;"
             oninput="calcMisFormTotals()">
         </td>
         <td>
@@ -9958,6 +9955,7 @@
     }
 
     function resetMisForm() {
+      editingMisId = null;
       const noInput = document.getElementById('misNoInput');
       if (noInput) noInput.value = getNextMisNumber();
 
@@ -9974,6 +9972,11 @@
 
       const purposeInput = document.getElementById('misPurposeInput');
       if (purposeInput) purposeInput.value = '';
+
+      const title = document.getElementById('misFormTitle');
+      if (title) title.textContent = 'Material Issuance Slip (MIS)';
+      const submitLabel = document.getElementById('misSubmitLabel');
+      if (submitLabel) submitLabel.textContent = 'Submit Material Issuance';
 
       const tbody = document.getElementById('misItemsTableBody');
       if (tbody) {
@@ -10043,7 +10046,7 @@
         );
 
         items.push({
-          item_code: matchedItem ? (matchedItem.item_code || '') : '',
+          item_code: matchedItem ? (matchedItem.item_code || '') : (row.dataset.itemCode || ''),
           desc: desc,
           qty: qty,
           uom: uom,
@@ -10055,6 +10058,12 @@
 
       if (items.length === 0) {
         showSystemAlert('No Line Items', 'Please add at least one line item to issue.', false);
+        return;
+      }
+
+      const existingMis = editingMisId ? materialIssuances.find(m => m.id === editingMisId) : null;
+      if (editingMisId && !existingMis) {
+        showSystemAlert('Material Issuance Not Found', 'The selected material issuance could not be found for updating.', false);
         return;
       }
 
@@ -10072,6 +10081,29 @@
           cost: it.cost,
           rowTotal: it.rowTotal
         }));
+
+        if (editingMisId && existingMis) {
+          existingMis.mis_no = misNo;
+          existingMis.date = misDateIso;
+          existingMis.recipient_name = recipient;
+          existingMis.project = project;
+          existingMis.department = dept;
+          existingMis.project_dept = project ? `${project} / ${dept}` : dept;
+          existingMis.items = cleanItems;
+          existingMis.items_desc = itemsDesc;
+          existingMis.total_issuance_value = grandTotal;
+          existingMis.purpose = purpose || 'Warehouse Material Issuance';
+
+          localStorage.setItem(MIS_KEY, JSON.stringify(materialIssuances));
+          sbSyncBackground(() => sbUpsertRows('material_issuances', [existingMis], mapMisToSbFull, mapMisToSbCore, 'id'));
+          reconcileInventoryStockFromIssuances(true);
+
+          const updatedNo = existingMis.mis_no;
+          resetMisForm();
+          renderAll();
+          showSystemAlert('Material Issuance Updated', `MIS ${updatedNo} was updated and inventory stock was reconciled successfully.`, true);
+          return;
+        }
 
         const newMis = {
           id: 'mis_' + Date.now(),
@@ -10115,10 +10147,27 @@
         showSystemAlert('Material Issuance Recorded', `MIS ${newMis.mis_no} logged. Inventory stock updated successfully.`);
       };
 
-      // Check for low stock warning
-      const lowStockItems = items.filter(it => it._matchedInv && it.qty > (it._matchedInv.on_hand_qty || 0));
+      // Check for low stock warning (crediting back prior qty if updating an existing MIS)
+      const prevQtyForInv = (inv) => {
+        if (!existingMis || !Array.isArray(existingMis.items) || !inv) return 0;
+        const invCode = (inv.item_code || '').trim().toLowerCase();
+        const invDesc = (inv.description || '').trim().toLowerCase();
+        return existingMis.items.reduce((sum, prev) => {
+          const pCode = (prev.item_code || '').trim().toLowerCase();
+          const pDesc = (prev.desc || prev.description || '').trim().toLowerCase();
+          if ((invCode && pCode && pCode === invCode) || (invDesc && pDesc && pDesc === invDesc)) {
+            return sum + (parseFloat(prev.qty) || 0);
+          }
+          return sum;
+        }, 0);
+      };
+
+      const lowStockItems = items.filter(it => it._matchedInv && it.qty > ((parseFloat(it._matchedInv.on_hand_qty) || 0) + prevQtyForInv(it._matchedInv)));
       if (lowStockItems.length > 0) {
-        const itemNames = lowStockItems.map(it => `"${it.desc}" (Requested: ${it.qty}, On-hand: ${it._matchedInv.on_hand_qty})`).join(', ');
+        const itemNames = lowStockItems.map(it => {
+          const avail = (parseFloat(it._matchedInv.on_hand_qty) || 0) + prevQtyForInv(it._matchedInv);
+          return `"${it.desc}" (Requested: ${it.qty}, Available: ${avail})`;
+        }).join(', ');
         showSystemConfirm(
           'Low Stock Warning',
           `The following item(s) exceed current on-hand stock: ${itemNames}. Proceed with issuance anyway?`,
@@ -10214,6 +10263,9 @@
               <button class="btn-slip-row" onclick="openDocumentSlip('mis', '${m.id}')" title="View Material Issuance Slip" style="margin-right:4px;">
                 <i class="fa-solid fa-file-lines"></i> Slip
               </button>
+              <button class="btn btn-outline btn-sm" onclick="openUpdateMisForm('${m.id}')" title="Update Material Issuance" style="color:#0284c7; border-color:#bae6fd; margin-right:4px;">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
               <button class="btn btn-outline btn-sm" onclick="deleteMis('${m.id}')" title="Delete MIS" style="color:#ef4444; border-color:#fee2e2;">
                 <i class="fa-solid fa-trash"></i>
               </button>
@@ -10221,6 +10273,89 @@
           </tr>
         `;
       }).join('');
+    }
+
+    function openUpdateMisForm(id) {
+      const mis = materialIssuances.find(m => m.id === id);
+      if (!mis) {
+        showSystemAlert('Material Issuance Not Found', 'The selected material issuance could not be found.', false);
+        return;
+      }
+
+      editingMisId = id;
+      switchView('view-material-issuance', document.querySelector('.nav-item[data-view="view-material-issuance"] a'));
+
+      const noInput = document.getElementById('misNoInput');
+      if (noInput) noInput.value = mis.mis_no || '';
+      setFormattedDateInputValue('misDateInput', mis.date || '');
+
+      let projVal = mis.project || '';
+      let deptVal = mis.department || '';
+      if (!projVal && !deptVal && mis.project_dept) {
+        if (mis.project_dept.includes(' / ')) {
+          const parts = mis.project_dept.split(' / ');
+          projVal = parts[0].trim();
+          deptVal = parts[1].trim();
+        } else {
+          deptVal = mis.project_dept.trim();
+        }
+      }
+
+      const setSelectValueSafe = (selectId, val) => {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        if (!val) {
+          sel.value = '';
+          return;
+        }
+        const match = Array.from(sel.options).find(o => o.value.toLowerCase() === val.toLowerCase());
+        if (match) {
+          sel.value = match.value;
+        } else {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = val;
+          sel.appendChild(opt);
+          sel.value = val;
+        }
+      };
+
+      setSelectValueSafe('misProjectSelect', projVal);
+      setSelectValueSafe('misDeptSelect', deptVal);
+
+      const recipInput = document.getElementById('misRecipientInput');
+      if (recipInput) recipInput.value = mis.recipient_name || '';
+
+      const purposeInput = document.getElementById('misPurposeInput');
+      if (purposeInput) purposeInput.value = mis.purpose || '';
+
+      const tbody = document.getElementById('misItemsTableBody');
+      if (tbody) {
+        tbody.innerHTML = '';
+        let rowItems = [];
+        if (Array.isArray(mis.items) && mis.items.length > 0) {
+          rowItems = mis.items;
+        } else {
+          const parsed = (mis.items_desc || '').match(/^(.+?)\s*\((\d+(?:\.\d+)?)\s*([^)]+)\)$/);
+          if (parsed) {
+            const qtyVal = parseFloat(parsed[2]) || 1;
+            const totVal = parseFloat(mis.total_issuance_value) || 0;
+            rowItems = [{ desc: parsed[1].trim(), qty: qtyVal, uom: parsed[3].trim(), cost: qtyVal > 0 ? totVal / qtyVal : 0 }];
+          } else {
+            rowItems = [{ desc: mis.items_desc || '', qty: 1, uom: 'Pcs', cost: parseFloat(mis.total_issuance_value) || 0 }];
+          }
+        }
+        rowItems.forEach(item => addMisItemRow(item));
+      }
+
+      const title = document.getElementById('misFormTitle');
+      if (title) title.textContent = 'Update Material Issuance Slip (MIS)';
+      const submitLabel = document.getElementById('misSubmitLabel');
+      if (submitLabel) submitLabel.textContent = 'Update Material Issuance';
+
+      calcMisFormTotals();
+      document.getElementById('misNoInput')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('misNoInput')?.focus();
     }
 
     function deleteMis(id) {
@@ -10231,6 +10366,7 @@
           moveToRecycleBin('Material Issuance', 'material_issuances', id, label, target, `${target.recipient_name} - ${target.items_desc || ''}`);
         }
         materialIssuances = materialIssuances.filter(m => m.id !== id);
+        if (editingMisId === id) resetMisForm();
         localStorage.setItem(MIS_KEY, JSON.stringify(materialIssuances));
         sbSyncBackground(() => sbDeleteRow('material_issuances', id, 'id'));
         reconcileInventoryStockFromIssuances(true);
