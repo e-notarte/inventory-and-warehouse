@@ -3034,14 +3034,6 @@
       object-fit: contain;
     }
 
-    .mis-header-tagline {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-style: italic;
-      font-size: 0.56rem;
-      color: #111111;
-      line-height: 1.1;
-    }
-
     .mis-header-title-pane {
       display: flex;
       flex-direction: column;
@@ -3060,10 +3052,14 @@
     }
 
     .mis-header-form-code {
+      position: absolute;
+      left: 58%;
+      bottom: 10px;
+      z-index: 1;
       font-size: 0.72rem;
       font-weight: 500;
       color: #111111;
-      margin-top: 3px;
+      white-space: nowrap;
     }
 
     .mis-date-serial-row {
@@ -3243,6 +3239,8 @@
       }
 
       .mis-header-form-code {
+        left: 50%;
+        bottom: 8px;
         font-size: 0.62rem;
       }
 
@@ -7492,12 +7490,11 @@
               <img src="header.png" alt="" class="mis-header-banner-art">
               <div class="mis-header-logo-pane">
                 <img src="RII_Logo.png" alt="R-II Builders, Inc." class="mis-header-logo-img" onerror="this.style.display='none'">
-                <div class="mis-header-tagline">R-II BUILDERS, INC.</div>
               </div>
               <div class="mis-header-title-pane">
                 <div class="mis-header-main-title">MATERIAL ISSUANCE SLIP</div>
-                <div class="mis-header-form-code">F-WHS-001 | REV.02 | 08/16/2024</div>
               </div>
+              <div class="mis-header-form-code">F-WHS-001 | REV.02 | 08/16/2024</div>
             </div>
 
             <!-- Date & Serial No. Row matching MIS.jpg -->
