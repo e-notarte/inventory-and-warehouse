@@ -4162,16 +4162,16 @@
                 <datalist id="mrrPoOptions"></datalist>
               </div>
 
-              <!-- PO DATE -->
+              <!-- DATE OF DELIVERY -->
               <div class="mrr-field-group">
-                <label for="mrrPoDateInput">
-                  <i class="fa-regular fa-calendar"></i> PO Date
+                <label for="mrrDeliveryDateInput">
+                  <i class="fa-regular fa-calendar"></i> Date of Delivery
                 </label>
                 <div class="date-picker-wrap">
-                  <input type="text" id="mrrPoDateInput" name="mrr_po_date" class="form-control-neat date-text-input"
+                  <input type="text" id="mrrDeliveryDateInput" name="delivery_date" class="form-control-neat date-text-input"
                     placeholder="12-Nov-2026" autocomplete="off" autocorrect="off" autocapitalize="none"
                     spellcheck="false" title="Format: DD-MMM-YYYY (e.g. 12-Nov-2026)">
-                  <button type="button" class="date-cal-btn" aria-label="Choose PO date from calendar"
+                  <button type="button" class="date-cal-btn" aria-label="Choose delivery date from calendar"
                     title="Pick date">
                     <i class="fa-regular fa-calendar"></i>
                   </button>
@@ -6639,6 +6639,23 @@
       return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
     }
 
+    function sortByRecentDate(records, getDate) {
+      const getTimestamp = record => {
+        const value = getDate(record);
+        if (value === null || value === undefined || String(value).trim() === '') return Number.NEGATIVE_INFINITY;
+        const isoDate = tryToIsoDate(value);
+        if (!isoDate) return Number.NEGATIVE_INFINITY;
+        const timestamp = Date.parse(String(value));
+        return Number.isNaN(timestamp) ? Date.parse(`${isoDate}T00:00:00`) : timestamp;
+      };
+      return [...records].sort((a, b) => {
+        const aDate = getTimestamp(a);
+        const bDate = getTimestamp(b);
+        if (aDate === bDate) return 0;
+        return bDate > aDate ? 1 : -1;
+      });
+    }
+
     function setFormattedDateInputValue(id, val) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -8780,6 +8797,7 @@
           formatDisplayDate(m.deleted_at, '').toLowerCase().includes(search)
         );
       }
+      list = sortByRecentDate(list, item => item.deleted_at);
 
       const tbody = document.getElementById('recycleBinTableBody');
       if (!tbody) return;
@@ -8874,6 +8892,7 @@
           (s.requested_items || '').toLowerCase().includes(search)
         );
       }
+      list = sortByRecentDate(list, request => request.submitted_date || request.created_at);
 
       const tbody = document.getElementById('suppliesTableBody');
       if (!tbody) return;
@@ -9400,6 +9419,7 @@
           formatDisplayDate(p.date, '').toLowerCase().includes(search)
         );
       }
+      list = sortByRecentDate(list, order => order.date);
 
       const subtitleEl = document.getElementById('poRegistrySubtitle');
       if (subtitleEl) {
@@ -9575,7 +9595,6 @@
 
     function applyPoToMrrForm(po) {
       if (!po) return;
-      setFormattedDateInputValue('mrrPoDateInput', po.date || '');
       if (document.getElementById('mrrProjectInput')) document.getElementById('mrrProjectInput').value = po.project || '';
       if (document.getElementById('mrrDeptInput')) document.getElementById('mrrDeptInput').value = po.department || '';
       if (document.getElementById('mrrSupplierInput')) document.getElementById('mrrSupplierInput').value = po.supplier_name || '';
@@ -9611,7 +9630,6 @@
     }
 
     function clearMrrFormPoDetails() {
-      setFormattedDateInputValue('mrrPoDateInput', '');
       if (document.getElementById('mrrProjectInput')) document.getElementById('mrrProjectInput').value = '';
       if (document.getElementById('mrrDeptInput')) document.getElementById('mrrDeptInput').value = '';
       if (document.getElementById('mrrSupplierInput')) document.getElementById('mrrSupplierInput').value = '';
@@ -9756,7 +9774,7 @@
       const poSelect = document.getElementById('mrrPoSelect');
       if (poSelect) poSelect.value = '';
 
-      setFormattedDateInputValue('mrrPoDateInput', '');
+      setFormattedDateInputValue('mrrDeliveryDateInput', formatTodayDisplayDate());
 
       const projInput = document.getElementById('mrrProjectInput');
       if (projInput) projInput.value = '';
@@ -9788,7 +9806,7 @@
     function submitMrrForm() {
       const rrNo = document.getElementById('mrrNoInput')?.value.trim();
       const poNo = document.getElementById('mrrPoSelect')?.value.trim();
-      const poDate = document.getElementById('mrrPoDateInput')?.value.trim();
+      const deliveryDate = document.getElementById('mrrDeliveryDateInput')?.value.trim();
       const project = document.getElementById('mrrProjectInput')?.value.trim();
       const department = document.getElementById('mrrDeptInput')?.value.trim();
       const supplier = document.getElementById('mrrSupplierInput')?.value.trim();
@@ -9846,10 +9864,10 @@
 
       const itemsDesc = lineItems.map(item => `${item.desc} (${item.qty} ${item.uom})`).join(', ');
 
-      const poDateIso = poDate ? tryToIsoDate(poDate) : '';
-      if (poDate && !poDateIso) {
-        showSystemAlert('Invalid PO Date', 'Please enter PO Date in DD-MMM-YYYY format (e.g. 12-Nov-2026).', false);
-        document.getElementById('mrrPoDateInput')?.focus();
+      const deliveryDateIso = deliveryDate ? tryToIsoDate(deliveryDate) : '';
+      if (deliveryDate && !deliveryDateIso) {
+        showSystemAlert('Invalid Delivery Date', 'Please enter the delivery date in DD-MMM-YYYY format (e.g. 12-Nov-2026).', false);
+        document.getElementById('mrrDeliveryDateInput')?.focus();
         return;
       }
 
@@ -9875,7 +9893,7 @@
         rr_no: rrNo,
         po_no: poNo,
         prf_no: linkedPo?.prf_no || '',
-        date: poDateIso || normalizeIsoDate(''),
+        date: deliveryDateIso || normalizeIsoDate(''),
         supplier_name: supplier || 'Supplier / Vendor',
         project: project || 'Head Office',
         department: department || 'Admin',
@@ -9953,6 +9971,7 @@
           formatDisplayDate(r.date, '').toLowerCase().includes(search)
         );
       }
+      list = sortByRecentDate(list, report => report.date);
 
       const tbody = document.getElementById('rrTableBody');
       if (!tbody) return;
@@ -10029,7 +10048,7 @@
 
       document.getElementById('mrrNoInput').value = rr.rr_no || '';
       document.getElementById('mrrPoSelect').value = rr.po_no || '';
-      setFormattedDateInputValue('mrrPoDateInput', rr.date || '');
+      setFormattedDateInputValue('mrrDeliveryDateInput', rr.date || '');
       document.getElementById('mrrProjectInput').value = rr.project || '';
       document.getElementById('mrrDeptInput').value = rr.department || '';
       document.getElementById('mrrSupplierInput').value = rr.supplier_name || '';
@@ -10550,6 +10569,7 @@
           formatDisplayDate(m.date, '').toLowerCase().includes(search)
         );
       }
+      list = sortByRecentDate(list, issuance => issuance.date);
 
       // Check for approved supplies requests awaiting issuance
       const approvedSupplies = suppliesRequests.filter(s => s.status === 'Approved');
@@ -10972,7 +10992,7 @@
 
       const q = (document.getElementById(cfg.searchId)?.value || '').toLowerCase().trim();
       const fullList = cfg.getList();
-      const list = fullList.filter(it => !q ||
+      const list = sortByRecentDate(fullList.filter(it => !q ||
         (it.item_code || '').toLowerCase().includes(q) ||
         (it.description || '').toLowerCase().includes(q) ||
         (it.rr_no || '').toLowerCase().includes(q) ||
@@ -10981,7 +11001,7 @@
         (it.supplier_name || '').toLowerCase().includes(q) ||
         (it.project || '').toLowerCase().includes(q) ||
         (it.department || '').toLowerCase().includes(q)
-      );
+      ), item => item.date_received);
 
       const summaryEl = document.getElementById(cfg.summaryId);
       if (summaryEl) {
@@ -11366,9 +11386,10 @@
 
     function openVehicleVmrSlip(plateNo, statusMessage = '') {
       const plate = normalizeVehiclePlate(plateNo);
-      const records = vehiclePmsRecords
-        .filter(record => normalizeVehiclePlate(record.plate_no) === plate)
-        .sort((a, b) => String(a.date_received || '').localeCompare(String(b.date_received || '')));
+      const records = sortByRecentDate(
+        vehiclePmsRecords.filter(record => normalizeVehiclePlate(record.plate_no) === plate),
+        record => record.date_received
+      );
       if (!plate || records.length === 0) {
         showSystemAlert('No VMR Records', 'Assign at least one MRR/PO record to this vehicle before printing its VMR.', false);
         return;
@@ -11922,6 +11943,7 @@
             formatDisplayDate(v.date, '').toLowerCase().includes(search);
         });
       }
+      list = sortByRecentDate(list, voucher => voucher.date);
 
       if (list.length === 0) {
         tbody.innerHTML = `
@@ -12102,6 +12124,7 @@
           formatDisplayDate(r.date, '').toLowerCase().includes(q)
         );
       }
+      list = sortByRecentDate(list, report => report.date);
 
       const summaryEl = document.getElementById('rrMasterfileSummaryPill');
       if (summaryEl) {
@@ -12502,6 +12525,7 @@
           formatDisplayDate(r.date_delivered, '').toLowerCase().includes(q)
         );
       }
+      list = sortByRecentDate(list, item => item.date_delivered);
 
       const summaryEl = document.getElementById('stocks2025SummaryPill');
       if (summaryEl) {
