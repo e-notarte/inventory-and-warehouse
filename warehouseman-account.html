@@ -3219,18 +3219,37 @@
       background: var(--bg-surface);
     }
 
+    .vehicle-pms-assignment-group {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .vehicle-pms-assignment-group:last-child {
+      border-bottom: none;
+    }
+
+    .vehicle-pms-assignment-group-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      background: var(--bg-muted, #f8fafc);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .vehicle-pms-assignment-group-header small {
+      display: block;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .vehicle-pms-assignment-row {
       display: grid;
       grid-template-columns: 24px minmax(0, 1fr) 118px;
       align-items: center;
       gap: 8px;
       padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
-    }
-
-    .vehicle-pms-assignment-row:last-child {
-      border-bottom: none;
     }
 
     .vehicle-pms-assignment-row small {
@@ -6340,7 +6359,7 @@
       <form onsubmit="event.preventDefault(); saveVehiclePmsAssignment();">
         <div class="modal-body">
           <p style="font-size:0.82rem; color:var(--text-muted); margin:0 0 14px;">
-            Select MRR/PO line items for one vehicle. All records assigned to the same plate are consolidated into its VMR.
+            Select one or more MRRs, or individual PO line items, for one vehicle. All selected records are consolidated into one VMR.
           </p>
           <div class="form-grid-2">
             <div class="form-group">
@@ -6377,7 +6396,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" onclick="closeModal('modalVehiclePmsAssignment')">Cancel</button>
-          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Vehicle Assignment</button>
+          <button type="submit" id="vehiclePmsAssignmentSubmit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Vehicle Assignment</button>
         </div>
       </form>
     </div>
@@ -6428,6 +6447,7 @@
     let vehiclePmsRecords = [];
     let vehiclePmsAssignmentSelectedIds = new Set();
     let vehiclePmsAssignmentTypes = new Map();
+    let vehiclePmsAssignmentOpenVmrAfterSave = false;
     let editingPoId = null;
     let editingRrId = null;
     let editingMisId = null;
@@ -7723,6 +7743,11 @@
             ${!rrRecord._isArchivedBackup ? `
               <button type="button" class="btn-slip-action btn-slip-record" onclick="saveAndRecordRrSlip('${rrRecord.id}')">
                 <i class="fa-solid fa-floppy-disk"></i> Save &amp; Record Item Code
+              </button>
+            ` : ''}
+            ${!rrRecord._isArchivedBackup && rrTarget?.key === 'vehicle_pms' ? `
+              <button type="button" class="btn-slip-action" style="background:#0f766e;" onclick="openVehiclePmsAssignmentForRr(${escapeHtml(JSON.stringify(String(rrRecord.id)))})">
+                <i class="fa-solid fa-car-side"></i> Assign Vehicle / Build VMR
               </button>
             ` : ''}
             <button type="button" class="btn-slip-action" onclick="printDocumentSlip()">
@@ -11057,15 +11082,34 @@
       return String(maxNo + 1).padStart(5, '0');
     }
 
-    function openVehiclePmsAssignmentModal(recordId = '') {
+    function openVehiclePmsAssignmentForRr(rrId) {
+      const rrRecords = vehiclePmsRecords.filter(record => String(record.rr_id || '') === String(rrId));
+      if (rrRecords.length === 0) {
+        showSystemAlert(
+          'No Vehicle Items Recorded',
+          'Enter the item codes, select Vehicle Repair & Maintenance, and use Save & Record Item Code before assigning this MRR.',
+          false
+        );
+        return;
+      }
+      openVehiclePmsAssignmentModal('', rrId, true);
+    }
+
+    function openVehiclePmsAssignmentModal(recordId = '', rrId = '', openVmrAfterSave = false) {
       vehiclePmsAssignmentSelectedIds = new Set();
       vehiclePmsAssignmentTypes = new Map();
+      vehiclePmsAssignmentOpenVmrAfterSave = openVmrAfterSave;
       const plateInput = document.getElementById('vehiclePmsAssignPlate');
       const vmrInput = document.getElementById('vehiclePmsAssignVmrNo');
       const searchInput = document.getElementById('vehiclePmsAssignSearch');
       const statusFilter = document.getElementById('vehiclePmsAssignStatusFilter');
+      const submitButton = document.getElementById('vehiclePmsAssignmentSubmit');
       const selectedRecord = recordId ? vehiclePmsRecords.find(record => String(record.id) === String(recordId)) : null;
-      const selectedPlate = normalizeVehiclePlate(selectedRecord?.plate_no || '');
+      const rrRecords = rrId
+        ? vehiclePmsRecords.filter(record => String(record.rr_id || '') === String(rrId))
+        : [];
+      const rrPlates = [...new Set(rrRecords.map(record => normalizeVehiclePlate(record.plate_no)).filter(Boolean))];
+      const selectedPlate = normalizeVehiclePlate(selectedRecord?.plate_no || (rrPlates.length === 1 ? rrPlates[0] : ''));
       const existingVmr = selectedPlate ? getVehiclePmsVmrForPlate(selectedPlate) : null;
 
       if (plateInput) plateInput.value = selectedPlate;
@@ -11078,6 +11122,18 @@
         if (selectedRecord.vmr_type) {
           vehiclePmsAssignmentTypes.set(String(selectedRecord.id), selectedRecord.vmr_type);
         }
+      } else {
+        rrRecords.forEach(record => {
+          vehiclePmsAssignmentSelectedIds.add(String(record.id));
+          if (record.vmr_type) {
+            vehiclePmsAssignmentTypes.set(String(record.id), record.vmr_type);
+          }
+        });
+      }
+      if (submitButton) {
+        submitButton.innerHTML = openVmrAfterSave
+          ? '<i class="fa-solid fa-print"></i> Save Assignment &amp; Open VMR'
+          : '<i class="fa-solid fa-floppy-disk"></i> Save Vehicle Assignment';
       }
 
       const plateOptions = [...new Set(vehiclePmsRecords
@@ -11088,7 +11144,7 @@
         plateList.innerHTML = plateOptions.map(plate => `<option value="${escapeHtml(plate)}"></option>`).join('');
       }
       if (searchInput) searchInput.value = '';
-      if (statusFilter) statusFilter.value = selectedRecord?.plate_no ? 'assigned' : 'unassigned';
+      if (statusFilter) statusFilter.value = rrId ? 'all' : selectedRecord?.plate_no ? 'assigned' : 'unassigned';
       renderVehiclePmsAssignmentList();
       openModal('modalVehiclePmsAssignment');
     }
@@ -11108,12 +11164,10 @@
       }
     }
 
-    function renderVehiclePmsAssignmentList() {
-      const container = document.getElementById('vehiclePmsAssignmentList');
-      if (!container) return;
+    function getFilteredVehiclePmsAssignmentRecords() {
       const query = String(document.getElementById('vehiclePmsAssignSearch')?.value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('vehiclePmsAssignStatusFilter')?.value || 'all';
-      const filtered = vehiclePmsRecords.filter(record => {
+      return vehiclePmsRecords.filter(record => {
         const assigned = Boolean(normalizeVehiclePlate(record.plate_no));
         if (statusFilter === 'unassigned' && assigned) return false;
         if (statusFilter === 'assigned' && !assigned) return false;
@@ -11126,32 +11180,70 @@
           record.plate_no
         ].some(value => String(value || '').toLowerCase().includes(query));
       });
+    }
 
-      if (filtered.length === 0) {
+    function getVehiclePmsAssignmentGroupKey(record) {
+      if (record.rr_id) return `rr:${record.rr_id}`;
+      if (record.rr_no) return `rr-no:${record.rr_no}`;
+      return `record:${record.id}`;
+    }
+
+    function renderVehiclePmsAssignmentList() {
+      const container = document.getElementById('vehiclePmsAssignmentList');
+      if (!container) return;
+      const groups = new Map();
+      getFilteredVehiclePmsAssignmentRecords().forEach(record => {
+        const key = getVehiclePmsAssignmentGroupKey(record);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(record);
+      });
+
+      if (groups.size === 0) {
         container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted);">No matching vehicle repair records.</div>';
       } else {
-        container.innerHTML = filtered.map(record => {
-          const recordId = String(record.id);
-          const checked = vehiclePmsAssignmentSelectedIds.has(recordId);
-          const storedType = String(vehiclePmsAssignmentTypes.get(recordId) || record.vmr_type || 'PARTS').toUpperCase();
-          const typeValue = ['PARTS', 'SERVICES', 'REPAIRS', 'PMS'].includes(storedType) ? storedType : 'PARTS';
-          const sourceRef = [record.rr_no, record.po_no].filter(Boolean).join(' / ') || 'No RR / PO reference';
-          const assignedPlate = normalizeVehiclePlate(record.plate_no);
-          return `
-            <div class="vehicle-pms-assignment-row">
-              <input type="checkbox" class="vehicle-pms-assignment-checkbox" ${checked ? 'checked' : ''}
-                aria-label="Select ${escapeHtml(record.description || record.item_code)}"
-                onchange="setVehiclePmsAssignmentSelected(${escapeHtml(JSON.stringify(recordId))}, this.checked)">
-              <div>
-                <strong>${escapeHtml(record.description || 'Vehicle maintenance item')}</strong>
-                <small>${escapeHtml(record.item_code || 'No item code')} · ${escapeHtml(sourceRef)} · ${escapeHtml(record.supplier_name || 'No supplier')}
-                  ${assignedPlate ? ` · Currently ${escapeHtml(assignedPlate)}` : ' · Unassigned'}</small>
+        container.innerHTML = [...groups.entries()].map(([groupKey, records]) => {
+          const firstRecord = records[0];
+          const mrrNo = firstRecord.rr_no || 'Unnumbered';
+          const supplier = firstRecord.supplier_name || 'No supplier';
+          const selectedCount = records.filter(record => vehiclePmsAssignmentSelectedIds.has(String(record.id))).length;
+          const groupChecked = selectedCount === records.length;
+          const recordRows = records.map(record => {
+            const recordId = String(record.id);
+            const checked = vehiclePmsAssignmentSelectedIds.has(recordId);
+            const storedType = String(vehiclePmsAssignmentTypes.get(recordId) || record.vmr_type || 'PARTS').toUpperCase();
+            const typeValue = ['PARTS', 'SERVICES', 'REPAIRS', 'PMS'].includes(storedType) ? storedType : 'PARTS';
+            const sourceRef = [record.rr_no, record.po_no].filter(Boolean).join(' / ') || 'No RR / PO reference';
+            const assignedPlate = normalizeVehiclePlate(record.plate_no);
+            return `
+              <div class="vehicle-pms-assignment-row">
+                <input type="checkbox" class="vehicle-pms-assignment-checkbox" ${checked ? 'checked' : ''}
+                  aria-label="Select ${escapeHtml(record.description || record.item_code)}"
+                  onchange="setVehiclePmsAssignmentSelected(${escapeHtml(JSON.stringify(recordId))}, this.checked)">
+                <div>
+                  <strong>${escapeHtml(record.description || 'Vehicle maintenance item')}</strong>
+                  <small>${escapeHtml(record.item_code || 'No item code')} · ${escapeHtml(sourceRef)} · ${escapeHtml(record.supplier_name || 'No supplier')}
+                    ${assignedPlate ? ` · Currently ${escapeHtml(assignedPlate)}` : ' · Unassigned'}</small>
+                </div>
+                <select aria-label="VMR item type for ${escapeHtml(record.description || record.item_code)}"
+                  onchange="setVehiclePmsAssignmentType(${escapeHtml(JSON.stringify(recordId))}, this.value)">
+                  ${['PARTS', 'SERVICES', 'REPAIRS', 'PMS'].map(type => `<option value="${type}" ${typeValue === type ? 'selected' : ''}>${type}</option>`).join('')}
+                </select>
               </div>
-              <select aria-label="VMR item type for ${escapeHtml(record.description || record.item_code)}"
-                onchange="setVehiclePmsAssignmentType(${escapeHtml(JSON.stringify(recordId))}, this.value)">
-                ${['PARTS', 'SERVICES', 'REPAIRS', 'PMS'].map(type => `<option value="${type}" ${typeValue === type ? 'selected' : ''}>${type}</option>`).join('')}
-              </select>
-            </div>
+            `;
+          }).join('');
+          return `
+            <section class="vehicle-pms-assignment-group">
+              <div class="vehicle-pms-assignment-group-header">
+                <input type="checkbox" ${groupChecked ? 'checked' : ''}
+                  aria-label="Select all matching records from MRR ${escapeHtml(mrrNo)}"
+                  onchange="setVehiclePmsAssignmentGroupSelected(${escapeHtml(JSON.stringify(groupKey))}, this.checked)">
+                <div>
+                  <strong>MRR ${escapeHtml(mrrNo)}</strong> · ${escapeHtml(supplier)}
+                  <small>${selectedCount} of ${records.length} matching item${records.length === 1 ? '' : 's'} selected</small>
+                </div>
+              </div>
+              ${recordRows}
+            </section>
           `;
         }).join('');
       }
@@ -11165,6 +11257,17 @@
       updateVehiclePmsAssignmentCount();
     }
 
+    function setVehiclePmsAssignmentGroupSelected(groupKey, selected) {
+      getFilteredVehiclePmsAssignmentRecords()
+        .filter(record => getVehiclePmsAssignmentGroupKey(record) === groupKey)
+        .forEach(record => {
+          const id = String(record.id);
+          if (selected) vehiclePmsAssignmentSelectedIds.add(id);
+          else vehiclePmsAssignmentSelectedIds.delete(id);
+        });
+      renderVehiclePmsAssignmentList();
+    }
+
     function setVehiclePmsAssignmentType(recordId, type) {
       const allowedTypes = ['PARTS', 'SERVICES', 'REPAIRS', 'PMS'];
       vehiclePmsAssignmentTypes.set(String(recordId), allowedTypes.includes(type) ? type : 'PARTS');
@@ -11173,8 +11276,9 @@
     function updateVehiclePmsAssignmentCount() {
       const count = document.getElementById('vehiclePmsAssignmentCount');
       if (count) {
-        const total = vehiclePmsAssignmentSelectedIds.size;
-        count.textContent = `${total} record${total === 1 ? '' : 's'} selected`;
+        const selectedRecords = vehiclePmsRecords.filter(record => vehiclePmsAssignmentSelectedIds.has(String(record.id)));
+        const mrrCount = new Set(selectedRecords.map(getVehiclePmsAssignmentGroupKey)).size;
+        count.textContent = `${selectedRecords.length} item${selectedRecords.length === 1 ? '' : 's'} from ${mrrCount} MRR${mrrCount === 1 ? '' : 's'} selected`;
       }
     }
 
@@ -11216,6 +11320,8 @@
         return;
       }
 
+      const openVmrAfterSave = vehiclePmsAssignmentOpenVmrAfterSave;
+      vehiclePmsAssignmentOpenVmrAfterSave = false;
       const vmrDate = existingVmr?.vmr_date || normalizeIsoDate('');
       selectedRecords.forEach(record => {
         const sourceRr = receivingReports.find(rr => rr.id === record.rr_id);
@@ -11239,21 +11345,26 @@
         'id'
       );
       if (syncResult?.ok === false) {
-        showSystemAlert(
-          'Vehicle Assignment Saved Locally',
-          `The records are assigned on this device, but Supabase rejected the update (HTTP ${syncResult.status || 'error'}). Apply the latest schema in supabase_inventory_warehouse_schema.sql, then retry cloud sync.`,
-          false
-        );
+        const message = `The records are assigned on this device, but Supabase rejected the update (HTTP ${syncResult.status || 'error'}). Apply the latest schema in supabase_inventory_warehouse_schema.sql, then retry cloud sync.`;
+        if (openVmrAfterSave) {
+          openVehicleVmrSlip(plateNo, message);
+        } else {
+          showSystemAlert('Vehicle Assignment Saved Locally', message, false);
+        }
         return;
       }
 
       const syncMessage = syncResult?.offlineQueued
         ? 'The records are assigned locally and queued for Supabase sync when the connection is restored.'
         : 'The selected MRR/PO records are now linked to this vehicle and will appear on its consolidated VMR.';
-      showSystemAlert('Vehicle Assignment Saved', syncMessage, true);
+      if (openVmrAfterSave) {
+        openVehicleVmrSlip(plateNo, syncMessage);
+      } else {
+        showSystemAlert('Vehicle Assignment Saved', syncMessage, true);
+      }
     }
 
-    function openVehicleVmrSlip(plateNo) {
+    function openVehicleVmrSlip(plateNo, statusMessage = '') {
       const plate = normalizeVehiclePlate(plateNo);
       const records = vehiclePmsRecords
         .filter(record => normalizeVehiclePlate(record.plate_no) === plate)
@@ -11312,6 +11423,7 @@
       }).join('');
 
       container.innerHTML = `
+        ${statusMessage ? `<div class="no-print" style="padding:10px 12px; margin-bottom:10px; border-radius:6px; background:#ecfeff; color:#155e75; font-size:0.82rem;">${escapeHtml(statusMessage)}</div>` : ''}
         <div class="vmr-official-sheet">
           <div class="vmr-header">
             <img src="header.png" alt="" class="vmr-header-art">
