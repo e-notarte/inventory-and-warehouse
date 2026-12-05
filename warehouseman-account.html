@@ -2996,32 +2996,39 @@
       height: auto;
     }
 
-    .mis-header-center-wrap {
+    .mis-header-layout {
+      position: relative;
       display: flex;
-      justify-content: center;
-      margin-bottom: 16px;
+      align-items: center;
+      gap: 16px;
+      min-height: 82px;
+      padding: 8px 9%;
+      margin-bottom: 8px;
     }
 
-    .mis-header-double-box {
-      border: 4px double #111111;
-      display: grid;
-      grid-template-columns: 38% 62%;
-      inline-size: min(440px, 100%);
-      background: #ffffff;
+    .mis-header-banner-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .mis-header-logo-pane,
+    .mis-header-title-pane {
+      position: relative;
     }
 
     .mis-header-logo-pane {
-      border-right: 4px double #111111;
-      padding: 8px 10px 6px;
+      flex: 0 0 82px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       text-align: center;
     }
 
     .mis-header-logo-img {
-      block-size: 50px;
+      block-size: 42px;
       inline-size: auto;
       display: block;
       object-fit: contain;
@@ -3030,41 +3037,33 @@
     .mis-header-tagline {
       font-family: Georgia, 'Times New Roman', serif;
       font-style: italic;
-      font-size: 0.62rem;
+      font-size: 0.56rem;
       color: #111111;
-      margin-top: 2px;
       line-height: 1.1;
     }
 
     .mis-header-title-pane {
-      padding: 6px 12px;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      text-align: center;
+      text-align: left;
       line-height: 1.18;
     }
 
     .mis-header-main-title {
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.6px;
       color: #111111;
       text-transform: uppercase;
     }
 
     .mis-header-form-code {
-      font-size: 0.82rem;
+      font-size: 0.72rem;
       font-weight: 500;
       color: #111111;
-      margin-top: 2px;
-    }
-
-    .mis-header-form-rev {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: #111111;
+      margin-top: 3px;
     }
 
     .mis-date-serial-row {
@@ -3225,6 +3224,28 @@
     }
 
     @media (max-width: 720px) {
+      .mis-header-layout {
+        gap: 8px;
+        min-height: 70px;
+        padding-inline: 4%;
+      }
+
+      .mis-header-logo-pane {
+        flex-basis: 68px;
+      }
+
+      .mis-header-logo-img {
+        block-size: 36px;
+      }
+
+      .mis-header-main-title {
+        font-size: 0.9rem;
+      }
+
+      .mis-header-form-code {
+        font-size: 0.62rem;
+      }
+
       .mis-date-serial-row {
         flex-direction: column;
         align-items: flex-start;
@@ -7467,20 +7488,15 @@
 
         container.innerHTML = `
           <div class="mis-official-sheet">
-            <img src="header.png" alt="" class="mis-form-edge-image">
-            <!-- Centered Double-Bordered Header Box matching MIS.jpg -->
-            <div class="mis-header-center-wrap">
-              <div class="mis-header-double-box">
-                <div class="mis-header-logo-pane">
-                  <img src="RII_Logo.png" alt="R-II Builders, Inc." class="mis-header-logo-img" onerror="this.style.display='none'">
-                  <div class="mis-header-tagline">Building Better Lives</div>
-                </div>
-                <div class="mis-header-title-pane">
-                  <div class="mis-header-main-title">MATERIAL</div>
-                  <div class="mis-header-main-title">ISSUANCE SLIP</div>
-                  <div class="mis-header-form-code">F-WHS-001</div>
-                  <div class="mis-header-form-rev">Rev. 01 07/30/2021</div>
-                </div>
+            <div class="mis-header-layout">
+              <img src="header.png" alt="" class="mis-header-banner-art">
+              <div class="mis-header-logo-pane">
+                <img src="RII_Logo.png" alt="R-II Builders, Inc." class="mis-header-logo-img" onerror="this.style.display='none'">
+                <div class="mis-header-tagline">R-II BUILDERS, INC.</div>
+              </div>
+              <div class="mis-header-title-pane">
+                <div class="mis-header-main-title">MATERIAL ISSUANCE SLIP</div>
+                <div class="mis-header-form-code">F-WHS-001 | REV.02 | 08/16/2024</div>
               </div>
             </div>
 
