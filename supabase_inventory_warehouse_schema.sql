@@ -153,6 +153,7 @@ CREATE TABLE IF NOT EXISTS receiving_reports (
     expense_account VARCHAR(150),
     sub_account VARCHAR(150),
     dr_no VARCHAR(50),
+    invoice_no VARCHAR(100),
     items JSONB DEFAULT '[]'::jsonb,
     items_desc TEXT,
     total_amount NUMERIC(15,2) DEFAULT 0.00,
@@ -172,6 +173,7 @@ ALTER TABLE receiving_reports ADD COLUMN IF NOT EXISTS items_desc TEXT;
 ALTER TABLE receiving_reports ADD COLUMN IF NOT EXISTS condition VARCHAR(100) DEFAULT 'Accepted in Good Condition';
 ALTER TABLE receiving_reports ADD COLUMN IF NOT EXISTS inspector VARCHAR(150);
 ALTER TABLE receiving_reports ADD COLUMN IF NOT EXISTS dr_no VARCHAR(50);
+ALTER TABLE receiving_reports ADD COLUMN IF NOT EXISTS invoice_no VARCHAR(100);
 ALTER TABLE receiving_reports ALTER COLUMN prf_no DROP NOT NULL;
 
 -- 10. MATERIAL ISSUANCE SLIPS (MIS)
@@ -280,6 +282,11 @@ CREATE TABLE IF NOT EXISTS vehicle_pms_registry (
     rr_id TEXT,
     rr_no VARCHAR(50),
     po_no VARCHAR(50),
+    plate_no VARCHAR(30),
+    invoice_no VARCHAR(100),
+    vmr_no VARCHAR(30),
+    vmr_date DATE,
+    vmr_type VARCHAR(30) DEFAULT 'PARTS',
     date_received DATE DEFAULT CURRENT_DATE,
     supplier_name VARCHAR(150),
     project VARCHAR(150),
@@ -288,6 +295,46 @@ CREATE TABLE IF NOT EXISTS vehicle_pms_registry (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+ALTER TABLE vehicle_pms_registry ADD COLUMN IF NOT EXISTS plate_no VARCHAR(30);
+ALTER TABLE vehicle_pms_registry ADD COLUMN IF NOT EXISTS invoice_no VARCHAR(100);
+ALTER TABLE vehicle_pms_registry ADD COLUMN IF NOT EXISTS vmr_no VARCHAR(30);
+ALTER TABLE vehicle_pms_registry ADD COLUMN IF NOT EXISTS vmr_date DATE;
+ALTER TABLE vehicle_pms_registry ADD COLUMN IF NOT EXISTS vmr_type VARCHAR(30) DEFAULT 'PARTS';
+
+CREATE INDEX IF NOT EXISTS idx_vehicle_pms_plate_vmr
+    ON vehicle_pms_registry (plate_no, vmr_no);
+
+CREATE OR REPLACE VIEW public.fleet_vehicle_pms_api
+WITH (security_invoker = true)
+AS
+SELECT
+    id,
+    plate_no,
+    vmr_no,
+    vmr_date,
+    item_code,
+    description,
+    vmr_type,
+    item_type,
+    qty,
+    uom,
+    unit_cost,
+    total_amount,
+    rr_id,
+    rr_no,
+    po_no,
+    date_received,
+    supplier_name,
+    invoice_no,
+    project,
+    department,
+    condition,
+    created_at
+FROM vehicle_pms_registry
+WHERE NULLIF(BTRIM(plate_no), '') IS NOT NULL;
+
+GRANT SELECT ON public.fleet_vehicle_pms_api TO anon, authenticated;
 
 -- 14. CAPEX REGISTRY (FROM RECEIVING REPORTS WITH ITEM TYPE = CAPITAL EXPENDITURE)
 CREATE TABLE IF NOT EXISTS capex_registry (
