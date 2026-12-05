@@ -45,6 +45,8 @@ Simply double-click or open **`index.html`** in any web browser.
 ### Vehicle Maintenance Reports & Fleet Handoff
 Vehicle PMS registry records can be assigned to a vehicle by plate number. Records assigned to the same plate share one VMR number and print together, including each line's PO reference. The Fleet Management integration is not connected yet; the Supabase view is the prepared read-only handoff.
 
+From an active Vehicle Repair & Maintenance MRR slip, choose **Assign Vehicle / Build VMR**. The assignment dialog preselects that MRR's recorded items, lets you add whole MRRs or individual items from other deliveries, and opens the consolidated VMR after saving.
+
 Run the updated `supabase_inventory_warehouse_schema.sql` in the Supabase SQL Editor before syncing assignments. It adds plate, invoice, VMR number/date/type fields and exposes assigned line items through:
 
 ```text
