@@ -2990,6 +2990,12 @@
       print-color-adjust: exact;
     }
 
+    .mis-form-edge-image {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
     .mis-header-center-wrap {
       display: flex;
       justify-content: center;
@@ -7461,6 +7467,7 @@
 
         container.innerHTML = `
           <div class="mis-official-sheet">
+            <img src="header.png" alt="" class="mis-form-edge-image">
             <!-- Centered Double-Bordered Header Box matching MIS.jpg -->
             <div class="mis-header-center-wrap">
               <div class="mis-header-double-box">
@@ -7563,6 +7570,7 @@
                 </div>
               </div>
             </div>
+            <img src="bottom.png" alt="" class="mis-form-edge-image">
           </div>
 
           <div class="slip-actions-bar no-print" style="margin-top:14px;">
