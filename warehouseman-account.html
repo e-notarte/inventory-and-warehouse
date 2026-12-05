@@ -3211,6 +3211,202 @@
       word-break: break-word;
     }
 
+    .vehicle-pms-assignment-list {
+      max-height: 340px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-surface);
+    }
+
+    .vehicle-pms-assignment-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) 118px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .vehicle-pms-assignment-row:last-child {
+      border-bottom: none;
+    }
+
+    .vehicle-pms-assignment-row small {
+      display: block;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .vehicle-pms-assignment-row select {
+      min-width: 0;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg-surface);
+      color: var(--text);
+      font-size: 0.72rem;
+    }
+
+    .vmr-official-sheet {
+      background: #ffffff;
+      color: #111111;
+      padding: 8px;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .vmr-header {
+      position: relative;
+      height: 82px;
+    }
+
+    .vmr-header-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .vmr-logo {
+      position: absolute;
+      z-index: 1;
+      left: 3%;
+      top: 17px;
+      width: 9%;
+      max-width: 68px;
+      max-height: 46px;
+      object-fit: contain;
+    }
+
+    .vmr-title {
+      position: absolute;
+      z-index: 1;
+      left: 21%;
+      top: 28px;
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #111111;
+    }
+
+    .vmr-meta-top {
+      display: grid;
+      grid-template-columns: 1.9fr 0.95fr 0.95fr;
+      border: 1.5px solid #111111;
+    }
+
+    .vmr-meta-cell {
+      min-width: 0;
+      padding: 5px 7px;
+      font-size: 0.78rem;
+      border-right: 1.3px solid #111111;
+      overflow-wrap: anywhere;
+    }
+
+    .vmr-meta-top .vmr-meta-cell:last-child {
+      border-right: none;
+    }
+
+    .vmr-meta-bottom {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      border: 1.5px solid #111111;
+      border-top: none;
+    }
+
+    .vmr-meta-supplier {
+      min-height: 48px;
+      padding: 7px;
+      font-size: 0.78rem;
+      border-right: 1.3px solid #111111;
+      overflow-wrap: anywhere;
+    }
+
+    .vmr-meta-right > div {
+      min-height: 24px;
+      padding: 4px 7px;
+      font-size: 0.78rem;
+      overflow-wrap: anywhere;
+    }
+
+    .vmr-meta-right > div+div {
+      border-top: 1.3px solid #111111;
+    }
+
+    .vmr-line-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.5px solid #111111;
+    }
+
+    .vmr-line-table th,
+    .vmr-line-table td {
+      border: 1.3px solid #111111;
+      padding: 4px 5px;
+      color: #111111;
+      overflow-wrap: anywhere;
+    }
+
+    .vmr-line-table th {
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .vmr-line-table td {
+      height: 26px;
+      font-size: 0.72rem;
+    }
+
+    .vmr-line-table tfoot td {
+      height: auto;
+      font-weight: 800;
+    }
+
+    .vmr-signature-labels,
+    .vmr-signature-lines {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .vmr-signature-labels {
+      margin-top: 3px;
+      font-size: 0.75rem;
+    }
+
+    .vmr-signature-lines {
+      gap: 11%;
+      padding: 54px 0 24px;
+      text-align: center;
+    }
+
+    .vmr-signature-line strong {
+      display: block;
+      font-size: 0.76rem;
+      margin-bottom: 7px;
+    }
+
+    .vmr-signature-line span {
+      display: block;
+      border-top: 1.3px solid #111111;
+      padding-top: 2px;
+      font-size: 0.68rem;
+      font-style: italic;
+    }
+
+    .vmr-cc {
+      margin: 0 0 5px;
+      color: #555555;
+      font-size: 0.66rem;
+      font-weight: 600;
+    }
+
     @media (max-width: 720px) {
       .mis-header-layout {
         height: 70px;
@@ -3254,6 +3450,44 @@
       .mis-sig-box:nth-child(3),
       .mis-sig-box:nth-child(4) {
         border-top: 1.4px solid #111111;
+      }
+
+      .vehicle-pms-assignment-row {
+        grid-template-columns: 22px minmax(0, 1fr);
+      }
+
+      .vehicle-pms-assignment-row select {
+        grid-column: 2;
+        width: 100%;
+      }
+
+      .vmr-title {
+        left: 18%;
+        top: 27px;
+        font-size: 1rem;
+      }
+
+      .vmr-meta-top {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .vmr-meta-top .vmr-meta-cell:first-child {
+        grid-column: 1 / -1;
+        border-right: none;
+        border-bottom: 1.3px solid #111111;
+      }
+
+      .vmr-meta-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .vmr-meta-supplier {
+        border-right: none;
+        border-bottom: 1.3px solid #111111;
+      }
+
+      .vmr-signature-lines {
+        gap: 5%;
       }
     }
 
@@ -4739,6 +4973,9 @@
               entry.</p>
           </div>
           <div class="view-action-group">
+            <button type="button" class="btn btn-primary" onclick="openVehiclePmsAssignmentModal()">
+              <i class="fa-solid fa-car-side"></i> Assign Records to Vehicle
+            </button>
             <button type="button" class="btn btn-outline" onclick="exportCategoryRegistryCSV('vehicle_pms')">
               <i class="fa-solid fa-file-csv"></i> Export Vehicle &amp; PMS CSV
             </button>
@@ -6092,6 +6329,60 @@
     </div>
   </div>
 
+  <!-- MODAL: ASSIGN VEHICLE PMS RECORDS -->
+  <div class="modal-overlay" id="modalVehiclePmsAssignment" style="z-index: 10030;"
+    onclick="if(event.target === this) closeModal('modalVehiclePmsAssignment')">
+    <div class="modal-box" style="max-width:820px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-car-side" style="color:var(--accent);"></i> Assign Records to Vehicle</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modalVehiclePmsAssignment')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); saveVehiclePmsAssignment();">
+        <div class="modal-body">
+          <p style="font-size:0.82rem; color:var(--text-muted); margin:0 0 14px;">
+            Select MRR/PO line items for one vehicle. All records assigned to the same plate are consolidated into its VMR.
+          </p>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="vehiclePmsAssignPlate">Vehicle Plate No. *</label>
+              <input id="vehiclePmsAssignPlate" class="form-control-neat" list="vehiclePmsPlateOptions"
+                placeholder="e.g. NHM-3386" required autocomplete="off" onchange="syncVehiclePmsVmrNumber()">
+              <datalist id="vehiclePmsPlateOptions"></datalist>
+            </div>
+            <div class="form-group">
+              <label for="vehiclePmsAssignVmrNo">VMR No. *</label>
+              <input id="vehiclePmsAssignVmrNo" class="form-control-neat" placeholder="00001" required>
+            </div>
+          </div>
+          <div class="toolbar-bar" style="flex-wrap:wrap; gap:8px; margin:4px 0 10px;">
+            <div class="search-input-wrap" style="min-width:220px; flex:1;">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="vehiclePmsAssignSearch" placeholder="Find description, RR, PO, supplier, or plate..."
+                oninput="renderVehiclePmsAssignmentList()">
+            </div>
+            <select id="vehiclePmsAssignStatusFilter" class="form-control-neat" style="width:auto; min-width:140px;"
+              aria-label="Filter assignment records" onchange="renderVehiclePmsAssignmentList()">
+              <option value="all">All records</option>
+              <option value="unassigned">Unassigned</option>
+              <option value="assigned">Assigned</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearVehiclePmsAssignmentSelection()">
+              Clear Selection
+            </button>
+          </div>
+          <div id="vehiclePmsAssignmentList" class="vehicle-pms-assignment-list"></div>
+          <div id="vehiclePmsAssignmentCount" style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+            0 records selected
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalVehiclePmsAssignment')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Vehicle Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: OFFICIAL DOCUMENT SLIP (MIS / RR / PO) -->
   <div class="modal-overlay" id="documentSlipModal" style="z-index: 10020;"
     onclick="if(event.target === this) closeModal('documentSlipModal')">
@@ -6135,6 +6426,8 @@
     let fixedAssets = [];
     let serviceRecords = [];
     let vehiclePmsRecords = [];
+    let vehiclePmsAssignmentSelectedIds = new Set();
+    let vehiclePmsAssignmentTypes = new Map();
     let editingPoId = null;
     let editingRrId = null;
     let editingMisId = null;
@@ -6700,6 +6993,7 @@
           po_no: r.po_no || '',
           date_received: r.date || new Date().toISOString().slice(0, 10),
           supplier_name: r.supplier_name || '',
+          invoice_no: r.invoice_no || '',
           project: r.project || '',
           department: r.department || '',
           condition: r.condition || 'Accepted in Good Condition',
@@ -6714,7 +7008,8 @@
         cfg.setList(list);
         if (!deferPersist) {
           localStorage.setItem(cfg.storageKey, JSON.stringify(list));
-          sbSyncBackground(() => sbUpsertRows(cfg.sbTable, [record], mapCategoryRecordToSb, null, 'id'));
+          const mapper = target.key === 'vehicle_pms' ? mapVehiclePmsRecordToSb : mapCategoryRecordToSb;
+          sbSyncBackground(() => sbUpsertRows(cfg.sbTable, [record], mapper, null, 'id'));
         }
         item.posted_created_new = false;
       }
@@ -6940,6 +7235,14 @@
       localStorage.setItem(RR_KEY, JSON.stringify(receivingReports));
       syncRrToMasterfile(r, 'Active');
       sbSyncBackground(() => sbUpsertRows('receiving_reports', [r], mapRrToSbFull, mapRrToSbCore, 'id'));
+      if (field === 'invoice_no') {
+        const linkedVehicleRecords = vehiclePmsRecords.filter(record => record.rr_id === r.id);
+        linkedVehicleRecords.forEach(record => { record.invoice_no = cleanVal; });
+        if (linkedVehicleRecords.length > 0) {
+          localStorage.setItem(VPMS_KEY, JSON.stringify(vehiclePmsRecords));
+          sbSyncBackground(() => sbUpsertRows('vehicle_pms_registry', linkedVehicleRecords, mapVehiclePmsRecordToSb, null, 'id'));
+        }
+      }
     }
 
     function openDocumentSlip(type, id) {
@@ -7909,6 +8212,7 @@
                     po_no: r.po_no || '',
                     date_received: r.date || '',
                     supplier_name: r.supplier_name || '',
+                    invoice_no: r.invoice_no || '',
                     project: r.project || '',
                     department: r.department || 'Admin',
                     created_at: new Date().toISOString()
@@ -8310,7 +8614,7 @@
           } else if (table === 'vehicle_pms_registry') {
             vpmsRegistry.unshift(data);
             localStorage.setItem(VPMS_KEY, JSON.stringify(vpmsRegistry));
-            sbSyncBackground(() => sbUpsertRows('vehicle_pms_registry', [data], mapCategoryRecordToSb, null, 'id'));
+            sbSyncBackground(() => sbUpsertRows('vehicle_pms_registry', [data], mapVehiclePmsRecordToSb, null, 'id'));
           } else if (table === 'capex_registry') {
             cpxRegistry.unshift(data);
             localStorage.setItem(CPX_KEY, JSON.stringify(cpxRegistry));
@@ -10648,6 +10952,7 @@
         (it.description || '').toLowerCase().includes(q) ||
         (it.rr_no || '').toLowerCase().includes(q) ||
         (it.po_no || '').toLowerCase().includes(q) ||
+        (it.plate_no || '').toLowerCase().includes(q) ||
         (it.supplier_name || '').toLowerCase().includes(q) ||
         (it.project || '').toLowerCase().includes(q) ||
         (it.department || '').toLowerCase().includes(q)
@@ -10679,7 +10984,15 @@
         const locText = [it.project, it.department].filter(Boolean).join(' • ') || 'Admin';
         return `
           <tr>
-            <td><span class="code-badge">${escapeHtml(it.item_code)}</span></td>
+            <td>
+              <span class="code-badge">${escapeHtml(it.item_code)}</span>
+              ${registryKey === 'vehicle_pms' ? `
+                <div style="font-size:0.68rem; margin-top:4px; color:var(--text-muted);">
+                  Plate: <strong>${escapeHtml(it.plate_no || 'Unassigned')}</strong>
+                  ${it.vmr_no ? ` · VMR ${escapeHtml(it.vmr_no)}` : ''}
+                </div>
+              ` : ''}
+            </td>
             <td><strong>${escapeHtml(it.description)}</strong></td>
             <td>${escapeHtml(refText)}</td>
             <td>${escapeHtml(formatDisplayDate(it.date_received))}</td>
@@ -10689,6 +11002,16 @@
             <td>${formatCurrency(it.unit_cost || 0)}</td>
             <td><strong style="color:var(--success);">${formatCurrency(it.total_amount || 0)}</strong></td>
             <td style="text-align:center; white-space:nowrap;">
+              ${registryKey === 'vehicle_pms' ? `
+                <button type="button" class="btn btn-outline btn-sm" onclick="openVehiclePmsAssignmentModal(${escapeHtml(JSON.stringify(String(it.id)))})" title="Assign this record to a vehicle" style="margin-right:4px;">
+                  <i class="fa-solid fa-car-side"></i> Assign
+                </button>
+                ${it.plate_no ? `
+                  <button type="button" class="btn-slip-row" onclick="openVehicleVmrSlip(${escapeHtml(JSON.stringify(String(it.plate_no)))})" title="Print VMR for ${escapeHtml(it.plate_no)}" style="margin-right:4px;">
+                    <i class="fa-solid fa-print"></i> VMR
+                  </button>
+                ` : ''}
+              ` : ''}
               ${hasSourceRr ? `
                 <button type="button" class="btn-slip-row" onclick="openDocumentSlip('rr', '${it.rr_id}')" title="View Receiving Report Slip" style="margin-right:4px;">
                   <i class="fa-solid fa-file-lines"></i> Slip
@@ -10713,6 +11036,347 @@
 
     function renderVehiclePmsTable() {
       renderCategoryRegistryTable('vehicle_pms');
+    }
+
+    function normalizeVehiclePlate(value) {
+      return String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
+    }
+
+    function getVehiclePmsVmrForPlate(plateNo) {
+      const plate = normalizeVehiclePlate(plateNo);
+      return vehiclePmsRecords.find(record =>
+        normalizeVehiclePlate(record.plate_no) === plate && record.vmr_no
+      ) || null;
+    }
+
+    function getNextVehiclePmsVmrNo() {
+      const maxNo = vehiclePmsRecords.reduce((max, record) => {
+        const match = String(record.vmr_no || '').match(/(\d+)$/);
+        return match ? Math.max(max, parseInt(match[1], 10) || 0) : max;
+      }, 0);
+      return String(maxNo + 1).padStart(5, '0');
+    }
+
+    function openVehiclePmsAssignmentModal(recordId = '') {
+      vehiclePmsAssignmentSelectedIds = new Set();
+      vehiclePmsAssignmentTypes = new Map();
+      const plateInput = document.getElementById('vehiclePmsAssignPlate');
+      const vmrInput = document.getElementById('vehiclePmsAssignVmrNo');
+      const searchInput = document.getElementById('vehiclePmsAssignSearch');
+      const statusFilter = document.getElementById('vehiclePmsAssignStatusFilter');
+      const selectedRecord = recordId ? vehiclePmsRecords.find(record => String(record.id) === String(recordId)) : null;
+      const selectedPlate = normalizeVehiclePlate(selectedRecord?.plate_no || '');
+      const existingVmr = selectedPlate ? getVehiclePmsVmrForPlate(selectedPlate) : null;
+
+      if (plateInput) plateInput.value = selectedPlate;
+      if (vmrInput) {
+        vmrInput.value = existingVmr?.vmr_no || getNextVehiclePmsVmrNo();
+        vmrInput.readOnly = Boolean(existingVmr?.vmr_no);
+      }
+      if (selectedRecord) {
+        vehiclePmsAssignmentSelectedIds.add(String(selectedRecord.id));
+        if (selectedRecord.vmr_type) {
+          vehiclePmsAssignmentTypes.set(String(selectedRecord.id), selectedRecord.vmr_type);
+        }
+      }
+
+      const plateOptions = [...new Set(vehiclePmsRecords
+        .map(record => normalizeVehiclePlate(record.plate_no))
+        .filter(Boolean))].sort();
+      const plateList = document.getElementById('vehiclePmsPlateOptions');
+      if (plateList) {
+        plateList.innerHTML = plateOptions.map(plate => `<option value="${escapeHtml(plate)}"></option>`).join('');
+      }
+      if (searchInput) searchInput.value = '';
+      if (statusFilter) statusFilter.value = selectedRecord?.plate_no ? 'assigned' : 'unassigned';
+      renderVehiclePmsAssignmentList();
+      openModal('modalVehiclePmsAssignment');
+    }
+
+    function syncVehiclePmsVmrNumber() {
+      const plate = normalizeVehiclePlate(document.getElementById('vehiclePmsAssignPlate')?.value);
+      const vmrInput = document.getElementById('vehiclePmsAssignVmrNo');
+      if (!vmrInput) return;
+
+      const existingVmr = plate ? getVehiclePmsVmrForPlate(plate) : null;
+      if (existingVmr?.vmr_no) {
+        vmrInput.value = existingVmr.vmr_no;
+        vmrInput.readOnly = true;
+      } else {
+        vmrInput.readOnly = false;
+        vmrInput.value = getNextVehiclePmsVmrNo();
+      }
+    }
+
+    function renderVehiclePmsAssignmentList() {
+      const container = document.getElementById('vehiclePmsAssignmentList');
+      if (!container) return;
+      const query = String(document.getElementById('vehiclePmsAssignSearch')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('vehiclePmsAssignStatusFilter')?.value || 'all';
+      const filtered = vehiclePmsRecords.filter(record => {
+        const assigned = Boolean(normalizeVehiclePlate(record.plate_no));
+        if (statusFilter === 'unassigned' && assigned) return false;
+        if (statusFilter === 'assigned' && !assigned) return false;
+        return !query || [
+          record.item_code,
+          record.description,
+          record.rr_no,
+          record.po_no,
+          record.supplier_name,
+          record.plate_no
+        ].some(value => String(value || '').toLowerCase().includes(query));
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted);">No matching vehicle repair records.</div>';
+      } else {
+        container.innerHTML = filtered.map(record => {
+          const recordId = String(record.id);
+          const checked = vehiclePmsAssignmentSelectedIds.has(recordId);
+          const storedType = String(vehiclePmsAssignmentTypes.get(recordId) || record.vmr_type || 'PARTS').toUpperCase();
+          const typeValue = ['PARTS', 'SERVICES', 'REPAIRS', 'PMS'].includes(storedType) ? storedType : 'PARTS';
+          const sourceRef = [record.rr_no, record.po_no].filter(Boolean).join(' / ') || 'No RR / PO reference';
+          const assignedPlate = normalizeVehiclePlate(record.plate_no);
+          return `
+            <div class="vehicle-pms-assignment-row">
+              <input type="checkbox" class="vehicle-pms-assignment-checkbox" ${checked ? 'checked' : ''}
+                aria-label="Select ${escapeHtml(record.description || record.item_code)}"
+                onchange="setVehiclePmsAssignmentSelected(${escapeHtml(JSON.stringify(recordId))}, this.checked)">
+              <div>
+                <strong>${escapeHtml(record.description || 'Vehicle maintenance item')}</strong>
+                <small>${escapeHtml(record.item_code || 'No item code')} · ${escapeHtml(sourceRef)} · ${escapeHtml(record.supplier_name || 'No supplier')}
+                  ${assignedPlate ? ` · Currently ${escapeHtml(assignedPlate)}` : ' · Unassigned'}</small>
+              </div>
+              <select aria-label="VMR item type for ${escapeHtml(record.description || record.item_code)}"
+                onchange="setVehiclePmsAssignmentType(${escapeHtml(JSON.stringify(recordId))}, this.value)">
+                ${['PARTS', 'SERVICES', 'REPAIRS', 'PMS'].map(type => `<option value="${type}" ${typeValue === type ? 'selected' : ''}>${type}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }).join('');
+      }
+      updateVehiclePmsAssignmentCount();
+    }
+
+    function setVehiclePmsAssignmentSelected(recordId, selected) {
+      const id = String(recordId);
+      if (selected) vehiclePmsAssignmentSelectedIds.add(id);
+      else vehiclePmsAssignmentSelectedIds.delete(id);
+      updateVehiclePmsAssignmentCount();
+    }
+
+    function setVehiclePmsAssignmentType(recordId, type) {
+      const allowedTypes = ['PARTS', 'SERVICES', 'REPAIRS', 'PMS'];
+      vehiclePmsAssignmentTypes.set(String(recordId), allowedTypes.includes(type) ? type : 'PARTS');
+    }
+
+    function updateVehiclePmsAssignmentCount() {
+      const count = document.getElementById('vehiclePmsAssignmentCount');
+      if (count) {
+        const total = vehiclePmsAssignmentSelectedIds.size;
+        count.textContent = `${total} record${total === 1 ? '' : 's'} selected`;
+      }
+    }
+
+    function clearVehiclePmsAssignmentSelection() {
+      vehiclePmsAssignmentSelectedIds.clear();
+      renderVehiclePmsAssignmentList();
+    }
+
+    async function saveVehiclePmsAssignment() {
+      const plateNo = normalizeVehiclePlate(document.getElementById('vehiclePmsAssignPlate')?.value);
+      const vmrInput = document.getElementById('vehiclePmsAssignVmrNo');
+      const selectedIds = vehiclePmsAssignmentSelectedIds;
+      const selectedRecords = vehiclePmsRecords.filter(record => selectedIds.has(String(record.id)));
+      const existingVmr = plateNo ? getVehiclePmsVmrForPlate(plateNo) : null;
+      const vmrNo = String(existingVmr?.vmr_no || vmrInput?.value || '').trim();
+
+      if (!plateNo) {
+        showSystemAlert('Plate Number Required', 'Enter a vehicle plate number before assigning records.', false);
+        document.getElementById('vehiclePmsAssignPlate')?.focus();
+        return;
+      }
+      if (!/^[A-Z0-9][A-Z0-9 -]{1,19}$/.test(plateNo)) {
+        showSystemAlert('Invalid Plate Number', 'Use 2–20 letters, numbers, spaces, or hyphens for the plate number.', false);
+        document.getElementById('vehiclePmsAssignPlate')?.focus();
+        return;
+      }
+      if (!vmrNo) {
+        showSystemAlert('VMR Number Required', 'Enter a VMR number for this vehicle before saving.', false);
+        vmrInput?.focus();
+        return;
+      }
+      if (!/^[A-Za-z0-9-]{1,30}$/.test(vmrNo)) {
+        showSystemAlert('Invalid VMR Number', 'Use up to 30 letters, numbers, or hyphens for the VMR number.', false);
+        vmrInput?.focus();
+        return;
+      }
+      if (selectedRecords.length === 0) {
+        showSystemAlert('No Records Selected', 'Select at least one MRR/PO record to assign to this vehicle.', false);
+        return;
+      }
+
+      const vmrDate = existingVmr?.vmr_date || normalizeIsoDate('');
+      selectedRecords.forEach(record => {
+        const sourceRr = receivingReports.find(rr => rr.id === record.rr_id);
+        record.plate_no = plateNo;
+        record.vmr_no = vmrNo;
+        record.vmr_date = vmrDate;
+        record.invoice_no = sourceRr?.invoice_no || record.invoice_no || '';
+        const selectedType = vehiclePmsAssignmentTypes.get(String(record.id)) || String(record.vmr_type || 'PARTS').toUpperCase();
+        record.vmr_type = ['PARTS', 'SERVICES', 'REPAIRS', 'PMS'].includes(selectedType) ? selectedType : 'PARTS';
+      });
+
+      localStorage.setItem(VPMS_KEY, JSON.stringify(vehiclePmsRecords));
+      closeModal('modalVehiclePmsAssignment');
+      renderAll();
+
+      const syncResult = await sbUpsertRows(
+        'vehicle_pms_registry',
+        selectedRecords,
+        mapVehiclePmsRecordToSb,
+        null,
+        'id'
+      );
+      if (syncResult?.ok === false) {
+        showSystemAlert(
+          'Vehicle Assignment Saved Locally',
+          `The records are assigned on this device, but Supabase rejected the update (HTTP ${syncResult.status || 'error'}). Apply the latest schema in supabase_inventory_warehouse_schema.sql, then retry cloud sync.`,
+          false
+        );
+        return;
+      }
+
+      const syncMessage = syncResult?.offlineQueued
+        ? 'The records are assigned locally and queued for Supabase sync when the connection is restored.'
+        : 'The selected MRR/PO records are now linked to this vehicle and will appear on its consolidated VMR.';
+      showSystemAlert('Vehicle Assignment Saved', syncMessage, true);
+    }
+
+    function openVehicleVmrSlip(plateNo) {
+      const plate = normalizeVehiclePlate(plateNo);
+      const records = vehiclePmsRecords
+        .filter(record => normalizeVehiclePlate(record.plate_no) === plate)
+        .sort((a, b) => String(a.date_received || '').localeCompare(String(b.date_received || '')));
+      if (!plate || records.length === 0) {
+        showSystemAlert('No VMR Records', 'Assign at least one MRR/PO record to this vehicle before printing its VMR.', false);
+        return;
+      }
+
+      const container = document.getElementById('documentSlipContent');
+      const modalBox = document.getElementById('documentSlipModalBox');
+      if (!container) return;
+      if (modalBox) modalBox.style.maxWidth = '1120px';
+
+      const uniqueValues = values => [...new Map(values
+        .map(value => String(value || '').trim())
+        .filter(Boolean)
+        .map(value => [value.toLowerCase(), value])).values()];
+      const suppliers = uniqueValues(records.map(record => record.supplier_name));
+      const invoices = uniqueValues(records.map(record => {
+        const sourceRr = receivingReports.find(rr => rr.id === record.rr_id);
+        return record.invoice_no || sourceRr?.invoice_no || '';
+      }));
+      const projects = uniqueValues(records.map(record =>
+        [record.project, record.department].filter(Boolean).join(' - ')
+      ));
+      const vmrNo = records.find(record => record.vmr_no)?.vmr_no || getNextVehiclePmsVmrNo();
+      const vmrDate = records.find(record => record.vmr_date)?.vmr_date || normalizeIsoDate('');
+      const supplierLabel = suppliers.length > 1 ? 'MULTIPLE SUPPLIERS' : suppliers[0] || '—';
+      const invoiceLabel = invoices.length > 1 ? 'MULTIPLE' : invoices[0] || '—';
+      const projectLabel = projects.length > 1 ? 'MULTIPLE PROJECTS / DEPARTMENTS' : projects[0] || '—';
+      const totalAmount = records.reduce((sum, record) => {
+        const qty = Number(record.qty) || 0;
+        const unitCost = Number(record.unit_cost) || 0;
+        return sum + (Number(record.total_amount) || qty * unitCost);
+      }, 0);
+      const rowCount = Math.max(8, records.length);
+      const rowsHtml = Array.from({ length: rowCount }, (_, index) => {
+        const record = records[index];
+        if (!record) return '<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+        const qty = Number(record.qty) || 0;
+        const unitCost = Number(record.unit_cost) || 0;
+        const amount = Number(record.total_amount) || qty * unitCost;
+        return `
+          <tr>
+            <td style="text-align:center;">${index + 1}</td>
+            <td>${escapeHtml(record.description || 'Vehicle Repair / PMS')}</td>
+            <td style="text-align:center;">${escapeHtml(record.vmr_type || 'PARTS')}</td>
+            <td style="text-align:center;">${escapeHtml(record.po_no || '—')}</td>
+            <td style="text-align:center;">${escapeHtml(String(qty))}</td>
+            <td style="text-align:center;">${escapeHtml(record.uom || 'PCS')}</td>
+            <td style="text-align:right;">${formatCurrency(unitCost)}</td>
+            <td style="text-align:right;">${formatCurrency(amount)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="vmr-official-sheet">
+          <div class="vmr-header">
+            <img src="header.png" alt="" class="vmr-header-art">
+            <img src="RII_Logo.png" alt="R-II Builders, Inc." class="vmr-logo">
+            <h1 class="vmr-title">Vehicle Maintenance Report</h1>
+          </div>
+          <div class="vmr-meta-top">
+            <div class="vmr-meta-cell"><strong>Project/Department:</strong> ${escapeHtml(projectLabel)}</div>
+            <div class="vmr-meta-cell"><strong>Date:</strong> ${escapeHtml(formatDisplayDate(vmrDate))}</div>
+            <div class="vmr-meta-cell"><strong>VMR No.</strong> <span style="color:#b91c1c; font-weight:800;">${escapeHtml(vmrNo)}</span></div>
+          </div>
+          <div class="vmr-meta-bottom">
+            <div class="vmr-meta-supplier"><strong>Supplier:</strong> ${escapeHtml(supplierLabel)}</div>
+            <div class="vmr-meta-right">
+              <div><strong>Plate No.</strong> ${escapeHtml(plate)}</div>
+              <div><strong>Invoice No.:</strong> ${escapeHtml(invoiceLabel)}</div>
+            </div>
+          </div>
+          <table class="vmr-line-table">
+            <colgroup>
+              <col style="width:6%;">
+              <col style="width:29%;">
+              <col style="width:14%;">
+              <col style="width:12%;">
+              <col style="width:7%;">
+              <col style="width:8%;">
+              <col style="width:12%;">
+              <col style="width:12%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>No.</th><th>Description</th><th>Type</th><th>PO No.</th><th>Qty</th><th>UOM</th><th>Unit Cost</th><th>Total</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td colspan="7" style="text-align:right;">Total Amount:</td>
+                <td style="text-align:right; color:#b91c1c;">${formatCurrency(totalAmount)}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="vmr-signature-labels">
+            <div>Prepared and Recorded by:</div>
+            <div>Checked and Noted by:</div>
+            <div>Acknowledged by:</div>
+          </div>
+          <div class="vmr-signature-lines">
+            <div class="vmr-signature-line"><strong>Emmanuel Notarte</strong><span>Admin Officer</span></div>
+            <div class="vmr-signature-line"><strong>Clarisa P. Lasam</strong><span>Admin Supervisor</span></div>
+            <div class="vmr-signature-line"><strong>Admin Department</strong><span>Asset Custodian</span></div>
+          </div>
+          <div class="vmr-cc">cc: CEWD (DC, Equipment Manager)</div>
+          <img src="bottom.png" alt="" class="mis-form-edge-image">
+        </div>
+        <div class="slip-actions-bar no-print" style="margin-top:14px;">
+          <button type="button" class="btn-slip-action" onclick="printDocumentSlip()">
+            <i class="fa-solid fa-print"></i> Print VMR
+          </button>
+          <button type="button" class="btn-slip-action" onclick="closeModal('documentSlipModal')" style="background:#1e3a5f;">
+            Close
+          </button>
+        </div>
+      `;
+      openModal('documentSlipModal');
     }
 
     function renderCapexTable() {
@@ -10740,10 +11404,13 @@
       if (!cfg) return;
       const list = cfg.getList();
       if (list.length === 0) return showSystemAlert('No Data to Export', `There are no records in ${cfg.label} to export.`, false);
-      let csv = 'Item Code,Description,Item Type,RR No,PO No,Date Received,Supplier,Project,Department,Qty,UOM,Unit Cost,Total Amount\n';
+      const isVehiclePms = registryKey === 'vehicle_pms';
+      let csv = isVehiclePms
+        ? 'Plate No,VMR No,VMR Date,Invoice No,VMR Type,Item Code,Description,Item Type,RR No,PO No,Date Received,Supplier,Project,Department,Qty,UOM,Unit Cost,Total Amount\n'
+        : 'Item Code,Description,Item Type,RR No,PO No,Date Received,Supplier,Project,Department,Qty,UOM,Unit Cost,Total Amount\n';
       list.forEach(it => {
         const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        csv += [
+        const values = [
           esc(it.item_code),
           esc(it.description),
           esc(it.item_type || cfg.defaultType),
@@ -10757,7 +11424,17 @@
           esc(it.uom || 'PCS'),
           it.unit_cost || 0,
           it.total_amount || 0
-        ].join(',') + '\n';
+        ];
+        if (isVehiclePms) {
+          values.unshift(
+            esc(it.plate_no),
+            esc(it.vmr_no),
+            esc(formatDisplayDate(it.vmr_date, '')),
+            esc(it.invoice_no),
+            esc(it.vmr_type || 'PARTS')
+          );
+        }
+        csv += values.join(',') + '\n';
       });
       downloadCSV(csv, cfg.csvFilename);
     }
@@ -12928,6 +13605,17 @@
       };
     }
 
+    function mapVehiclePmsRecordToSb(rec) {
+      return {
+        ...mapCategoryRecordToSb(rec),
+        plate_no: normalizeVehiclePlate(rec.plate_no),
+        invoice_no: rec.invoice_no || '',
+        vmr_no: rec.vmr_no || '',
+        vmr_date: rec.vmr_date ? normalizeIsoDate(rec.vmr_date) : null,
+        vmr_type: rec.vmr_type || 'PARTS'
+      };
+    }
+
     function mapRrMasterfileToSb(r) {
       const normalizedType = normalizeItemType(r.item_type || r.expense_account || '');
       const target = getRegistryTargetForItemType(normalizedType);
@@ -12990,6 +13678,7 @@
         item_type: r.item_type || '',
         expense_account: r.item_type || r.expense_account || '',
         dr_no: r.dr_no || '',
+        invoice_no: r.invoice_no || '',
         items: mapRrItemsForSb(r),
         items_desc: r.items_desc || '',
         total_amount: Number(r.total_amount) || 0,
@@ -13008,6 +13697,7 @@
         po_no: r.po_no || '',
         prf_no: resolveRrPrfNo(r),
         supplier_name: r.supplier_name || '',
+        invoice_no: r.invoice_no || '',
         department: r.project ? `${r.project}${r.department ? ' (' + r.department + ')' : ''}` : (r.department || 'Admin'),
         expense_account: r.item_type || r.expense_account || '',
         items: mapRrItemsForSb(r),
@@ -13123,7 +13813,8 @@
       mapMisToSbCore,
       mapInventoryToSb,
       mapStocks2025ToSb,
-      mapCategoryRecordToSb
+      mapCategoryRecordToSb,
+      mapVehiclePmsRecordToSb
     };
 
     function getMapperName(fn) {
@@ -13743,6 +14434,11 @@
           rr_id: r.rr_id || '',
           rr_no: r.rr_no || '',
           po_no: r.po_no || '',
+          plate_no: r.plate_no || '',
+          invoice_no: r.invoice_no || '',
+          vmr_no: r.vmr_no || '',
+          vmr_date: r.vmr_date || '',
+          vmr_type: r.vmr_type || '',
           date_received: r.date_received || '',
           supplier_name: r.supplier_name || '',
           project: r.project || '',
@@ -13860,6 +14556,7 @@
               prf_no: r.prf_no || '',
               date: r.report_date || r.date || '',
               supplier_name: r.supplier_name || 'Supplier / Vendor',
+              invoice_no: r.invoice_no || '',
               project: r.project || '',
               department: r.department || 'Admin',
               item_type: r.item_type || r.expense_account || '',
@@ -14011,7 +14708,7 @@
         { label: 'Stocks from 2025', table: 'stocks_2025', fn: () => sbUpsertRows('stocks_2025', stocks2025Items, mapStocks2025ToSb, null, 'id') },
         { label: 'Fixed Asset Registry', table: 'fixed_assets_registry', fn: () => sbUpsertRows('fixed_assets_registry', fixedAssets, mapCategoryRecordToSb, null, 'id') },
         { label: 'Services Registry', table: 'services_registry', fn: () => sbUpsertRows('services_registry', serviceRecords, mapCategoryRecordToSb, null, 'id') },
-        { label: 'Vehicle Repair & PMS Registry', table: 'vehicle_pms_registry', fn: () => sbUpsertRows('vehicle_pms_registry', vehiclePmsRecords, mapCategoryRecordToSb, null, 'id') },
+        { label: 'Vehicle Repair & PMS Registry', table: 'vehicle_pms_registry', fn: () => sbUpsertRows('vehicle_pms_registry', vehiclePmsRecords, mapVehiclePmsRecordToSb, null, 'id') },
         { label: 'CAPEX Registry', table: 'capex_registry', fn: () => sbUpsertRows('capex_registry', capexRecords, mapCategoryRecordToSb, null, 'id') },
         {
           label: 'Petty Cash Vouchers',
