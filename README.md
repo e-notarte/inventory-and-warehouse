@@ -41,3 +41,14 @@ Simply double-click or open **`index.html`** in any web browser.
 * Operates offline and preserves records in `localStorage`.
 * Retains compatibility with the Admin Management System.
 * Includes master CSV data export on all tables.
+
+### Vehicle Maintenance Reports & Fleet Handoff
+Vehicle PMS registry records can be assigned to a vehicle by plate number. Records assigned to the same plate share one VMR number and print together, including each line's PO reference. The Fleet Management integration is not connected yet; the Supabase view is the prepared read-only handoff.
+
+Run the updated `supabase_inventory_warehouse_schema.sql` in the Supabase SQL Editor before syncing assignments. It adds plate, invoice, VMR number/date/type fields and exposes assigned line items through:
+
+```text
+GET /rest/v1/fleet_vehicle_pms_api?plate_no=eq.NHM-3386&select=*
+```
+
+The view returns one row per assigned maintenance item, with its plate, VMR, MRR/PO, supplier, invoice, quantity, and cost details. The current schema uses permissive public policies; replace them with restricted Fleet/app access policies before granting another website access.
