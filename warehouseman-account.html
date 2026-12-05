@@ -2998,11 +2998,7 @@
 
     .mis-header-layout {
       position: relative;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      min-height: 82px;
-      padding: 8px 9%;
+      height: 82px;
       margin-bottom: 8px;
     }
 
@@ -3014,38 +3010,33 @@
       object-fit: fill;
     }
 
-    .mis-header-logo-pane,
-    .mis-header-title-pane {
-      position: relative;
-    }
-
     .mis-header-logo-pane {
-      flex: 0 0 82px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
+      position: absolute;
+      z-index: 1;
+      left: 3%;
+      top: 20px;
+      width: 9%;
+      max-width: 68px;
     }
 
     .mis-header-logo-img {
-      block-size: 42px;
-      inline-size: auto;
+      max-height: 44px;
+      width: 100%;
       display: block;
       object-fit: contain;
     }
 
     .mis-header-title-pane {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      text-align: left;
-      line-height: 1.18;
+      position: absolute;
+      z-index: 1;
+      left: 15%;
+      top: 34px;
     }
 
     .mis-header-main-title {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
       font-size: 1.15rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.6px;
       color: #111111;
       text-transform: uppercase;
@@ -3053,11 +3044,12 @@
 
     .mis-header-form-code {
       position: absolute;
-      left: 58%;
-      bottom: 10px;
+      left: 55%;
+      bottom: 14px;
       z-index: 1;
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
       font-size: 0.72rem;
-      font-weight: 500;
+      font-weight: 600;
       color: #111111;
       white-space: nowrap;
     }
@@ -3221,17 +3213,20 @@
 
     @media (max-width: 720px) {
       .mis-header-layout {
-        gap: 8px;
-        min-height: 70px;
-        padding-inline: 4%;
+        height: 70px;
       }
 
       .mis-header-logo-pane {
-        flex-basis: 68px;
+        top: 17px;
+        max-width: 56px;
       }
 
       .mis-header-logo-img {
-        block-size: 36px;
+        max-height: 36px;
+      }
+
+      .mis-header-title-pane {
+        top: 29px;
       }
 
       .mis-header-main-title {
@@ -3239,8 +3234,7 @@
       }
 
       .mis-header-form-code {
-        left: 50%;
-        bottom: 8px;
+        bottom: 10px;
         font-size: 0.62rem;
       }
 
