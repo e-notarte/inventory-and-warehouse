@@ -250,7 +250,7 @@ CREATE TABLE IF NOT EXISTS fixed_assets_registry (
 -- 13. SERVICES REGISTRY (FROM RECEIVING REPORTS WITH ITEM TYPE = SERVICES)
 CREATE TABLE IF NOT EXISTS services_registry (
     id TEXT PRIMARY KEY,
-    item_code TEXT NOT NULL,
+    item_code TEXT,
     description TEXT NOT NULL,
     item_type TEXT DEFAULT 'Services',
     qty NUMERIC(12,2) DEFAULT 1,
@@ -269,10 +269,12 @@ CREATE TABLE IF NOT EXISTS services_registry (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+ALTER TABLE services_registry ALTER COLUMN item_code DROP NOT NULL;
+
 -- 13B. VEHICLE REPAIR & PMS REGISTRY
 CREATE TABLE IF NOT EXISTS vehicle_pms_registry (
     id TEXT PRIMARY KEY,
-    item_code TEXT NOT NULL,
+    item_code TEXT,
     description TEXT NOT NULL,
     item_type TEXT DEFAULT 'Vehicle Repair & Maintenance',
     qty NUMERIC(12,2) DEFAULT 1,
@@ -295,6 +297,8 @@ CREATE TABLE IF NOT EXISTS vehicle_pms_registry (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+ALTER TABLE vehicle_pms_registry ALTER COLUMN item_code DROP NOT NULL;
 
 ALTER TABLE vehicle_pms_registry ADD COLUMN IF NOT EXISTS plate_no VARCHAR(30);
 ALTER TABLE vehicle_pms_registry ADD COLUMN IF NOT EXISTS invoice_no VARCHAR(100);
