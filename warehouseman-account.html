@@ -11792,24 +11792,7 @@
       localStorage.setItem(PCV_KEY, JSON.stringify(pettyCashVouchers));
 
       sbSyncBackground(async () => {
-        return sbUpsertRows('petty_cash_vouchers', [voucherRecord], p => ({
-          id: p.id,
-          pcv_no: p.pcv_no,
-          ref_no: p.ref_no,
-          date: p.date,
-          project: p.project,
-          company: p.company,
-          company_name: p.company_name,
-          department: p.department,
-          payee: p.payee,
-          expense_account: p.expense_account,
-          items: p.items,
-          items_desc: p.items_desc,
-          total_amount: p.total_amount,
-          condition: p.condition,
-          custodian: p.custodian,
-          created_at: p.created_at
-        }), null, 'id');
+        return sbUpsertRows('petty_cash_vouchers', [voucherRecord], mapPcvToSb, null, 'id');
       });
 
       const savedMsg = editingPcvId ? `Updated Petty Cash Voucher "${pcvNo}".` : `Recorded Petty Cash Voucher "${pcvNo}" totaling ${formatCurrency(grandTotal)}.`;
@@ -13752,6 +13735,27 @@
       };
     }
 
+    function mapPcvToSb(p) {
+      return {
+        id: String(p.id),
+        pcv_no: p.pcv_no || '',
+        ref_no: p.ref_no || null,
+        date: p.date ? String(p.date).substring(0, 10) : null,
+        project: p.project || null,
+        company: p.company || null,
+        company_name: p.company_name || null,
+        department: p.department || null,
+        payee: p.payee || '',
+        expense_account: p.expense_account || null,
+        items: Array.isArray(p.items) ? p.items : [],
+        items_desc: p.items_desc || null,
+        total_amount: Number(p.total_amount) || 0,
+        condition: p.condition || 'Disbursed',
+        custodian: p.custodian || 'System Admin',
+        created_at: p.created_at || new Date().toISOString()
+      };
+    }
+
     function mapRrMasterfileToSb(r) {
       const normalizedType = normalizeItemType(r.item_type || r.expense_account || '');
       const target = getRegistryTargetForItemType(normalizedType);
@@ -13950,7 +13954,8 @@
       mapInventoryToSb,
       mapStocks2025ToSb,
       mapCategoryRecordToSb,
-      mapVehiclePmsRecordToSb
+      mapVehiclePmsRecordToSb,
+      mapPcvToSb
     };
 
     function getMapperName(fn) {
@@ -14511,7 +14516,7 @@
           };
         });
 
-        const mergeRegistry = async (table, localArr, storageKey, mapFromSb, prependNew = false) => {
+        const mergeRegistry = async (table, localArr, storageKey, mapFromSb, prependNew = false, preserveLocalOnly = false, syncLocalOnlyMapper = null) => {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1000`, { headers: sbHeaders() });
           if (!res.ok) return null;
           const rows = await res.json();
@@ -14530,13 +14535,15 @@
             }
           });
 
-          // 1. Remove deleted rows: if an item is absent in Supabase and not in our pending offline queue, it was deleted on another unit
-          for (let i = localArr.length - 1; i >= 0; i--) {
-            const item = localArr[i];
-            const localId = String(item.id || '');
-            if (localId && !remoteMap.has(localId) && !pendingIds.has(localId)) {
-              localArr.splice(i, 1);
-              changed++;
+          if (!preserveLocalOnly) {
+            // Remove deleted rows: absent remote rows without pending local operations were deleted on another unit.
+            for (let i = localArr.length - 1; i >= 0; i--) {
+              const item = localArr[i];
+              const localId = String(item.id || '');
+              if (localId && !remoteMap.has(localId) && !pendingIds.has(localId)) {
+                localArr.splice(i, 1);
+                changed++;
+              }
             }
           }
 
@@ -14555,6 +14562,18 @@
           });
 
           if (changed > 0) localStorage.setItem(storageKey, JSON.stringify(localArr));
+          if (syncLocalOnlyMapper) {
+            const localOnly = localArr.filter(item => {
+              const id = String(item.id || '');
+              return id && !remoteMap.has(id);
+            });
+            if (localOnly.length > 0) {
+              const syncResult = await sbUpsertRows(table, localOnly, syncLocalOnlyMapper, null, 'id');
+              if (!syncResult.ok) {
+                console.warn(`[Petty Cash Sync] Failed to upload ${localOnly.length} local PCV record(s):`, syncResult.status, syncResult.error);
+              }
+            }
+          }
           return changed;
         };
 
@@ -14776,7 +14795,7 @@
             condition: r.condition || 'Disbursed',
             custodian: r.custodian || 'System Admin',
             created_at: r.created_at || ''
-          }), true),
+          }), true, true, mapPcvToSb),
           mergeRegistry('rr_masterfile_registry', rrMasterfile, RR_MASTERFILE_KEY, r => {
             const localItems = mapSbItemsToLocal(r.items);
             return {
@@ -14849,24 +14868,7 @@
         {
           label: 'Petty Cash Vouchers',
           table: 'petty_cash_vouchers',
-          fn: () => sbUpsertRows('petty_cash_vouchers', pettyCashVouchers, p => ({
-            id: p.id,
-            pcv_no: p.pcv_no,
-            ref_no: p.ref_no || null,
-            date: p.date ? p.date.substring(0, 10) : null,
-            project: p.project || null,
-            company: p.company || null,
-            company_name: p.company_name || null,
-            department: p.department || null,
-            payee: p.payee,
-            expense_account: p.expense_account || null,
-            items: p.items || [],
-            items_desc: p.items_desc || null,
-            total_amount: Number(p.total_amount) || 0,
-            condition: p.condition || 'Disbursed',
-            custodian: p.custodian || 'System Admin',
-            created_at: p.created_at || new Date().toISOString()
-          }), null, 'id')
+          fn: () => sbUpsertRows('petty_cash_vouchers', pettyCashVouchers, mapPcvToSb, null, 'id')
         }
       ];
 
