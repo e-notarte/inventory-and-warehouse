@@ -7806,8 +7806,7 @@
         ].filter(Boolean).join(' • ');
         const misRowCount = Math.max(11, items.length);
         const unpricedItemCount = items.filter(it =>
-          (it.cost === null || it.cost === undefined || it.cost === '') &&
-          (it.rowTotal === null || it.rowTotal === undefined || it.rowTotal === '')
+          it.rowTotal === null || it.rowTotal === undefined || it.rowTotal === ''
         ).length;
 
         const misRowsHtml = Array.from({ length: misRowCount }, (_, idx) => {
@@ -7825,21 +7824,23 @@
               </tr>
             `;
           }
-          const q = parseFloat(it.qty) || 0;
+          const hasQty = it.qty !== null && it.qty !== undefined && it.qty !== '';
+          const q = hasQty ? (parseFloat(it.qty) || 0) : null;
+          const qtyDisplay = q === null ? '—' : q;
           const uomStr = String(it.uom || '—').toUpperCase();
           const hasCost = it.cost !== null && it.cost !== undefined && it.cost !== '';
           const hasRowTotal = it.rowTotal !== null && it.rowTotal !== undefined && it.rowTotal !== '';
           const c = hasCost ? (parseFloat(it.cost) || 0) : null;
-          const rt = hasRowTotal ? (parseFloat(it.rowTotal) || 0) : (c !== null ? q * c : null);
+          const rt = hasRowTotal ? (parseFloat(it.rowTotal) || 0) : (c !== null && q !== null ? q * c : null);
           const costCodeStr = it.cost_code || it.item_code || '';
-          const rowPurpose = it.purpose || (idx === 0 ? misPurposeFull : '');
+          const rowPurpose = [it.purpose, it.remarks].filter(Boolean).join(' • ') || (idx === 0 ? misPurposeFull : '');
 
           return `
             <tr>
               <td style="text-align:center; font-weight:600;">${idx + 1}</td>
               <td style="font-weight:700;">${escapeHtml(it.desc || 'Issued Material')}</td>
               <td style="text-align:center; font-family:monospace; font-weight:600;">${escapeHtml(costCodeStr)}</td>
-              <td style="text-align:center; font-weight:600;">${q} ${escapeHtml(uomStr)}</td>
+              <td style="text-align:center; font-weight:600;">${qtyDisplay} ${escapeHtml(uomStr)}</td>
               <td style="text-align:right; font-weight:600;">${c === null ? '—' : formatCurrency(c)}</td>
               <td style="text-align:right; font-weight:700;">${rt === null ? '—' : formatCurrency(rt)}</td>
               <td style="font-size:0.73rem;">${escapeHtml(rowPurpose)}</td>
@@ -10659,9 +10660,10 @@
       }
 
       tbody.innerHTML = list.map(m => {
-        const unpricedItemCount = Array.isArray(m.items) ? m.items.filter(it =>
-          (it.cost === null || it.cost === undefined || it.cost === '') &&
-          (it.rowTotal === null || it.rowTotal === undefined || it.rowTotal === '')
+        const incompleteItemCount = Array.isArray(m.items) ? m.items.filter(it =>
+          it.qty === null || it.qty === undefined || it.qty === '' ||
+          it.rowTotal === null || it.rowTotal === undefined || it.rowTotal === '' ||
+          !(it.desc || it.description)
         ).length : 0;
         // Resolve project and department cleanly
         let projDisplay = m.project || '';
@@ -10685,7 +10687,7 @@
             <td>${deptDisplay ? `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700;">${escapeHtml(deptDisplay)}</span>` : '<span style="color:var(--text-muted);">—</span>'}</td>
             <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(m.purpose || '—')}">${escapeHtml(m.purpose || '—')}</td>
             <td style="max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(m.items_desc)}">${escapeHtml(m.items_desc || '—')}</td>
-            <td style="text-align:right; white-space:nowrap;"><strong style="color:var(--primary); font-size:0.88rem;">${formatCurrency(m.total_issuance_value)}</strong>${unpricedItemCount > 0 ? ` <span class="badge" title="At least one source line has no price; total is the priced-lines subtotal." style="background:#fff7ed; color:#9a3412;">Partial</span>` : ''}</td>
+            <td style="text-align:right; white-space:nowrap;"><strong style="color:var(--primary); font-size:0.88rem;">${formatCurrency(m.total_issuance_value)}</strong>${incompleteItemCount > 0 ? ` <span class="badge" title="The source has line(s) with missing quantity, description, or amount." style="background:#fff7ed; color:#9a3412;">Incomplete</span>` : ''}</td>
             <td style="text-align:center; white-space:nowrap;">
               <button class="btn-slip-row" onclick="openDocumentSlip('mis', '${m.id}')" title="View Material Issuance Slip" style="margin-right:4px;">
                 <i class="fa-solid fa-file-lines"></i> Slip
@@ -13757,7 +13759,7 @@
       return (Array.isArray(r.items) ? r.items : []).map(it => ({
         item_code: it.item_code || '',
         description: it.desc || it.description || '',
-        qty: Number(it.qty) || 0,
+        qty: it.qty == null || it.qty === '' ? null : Number(it.qty) || 0,
         uom: it.uom || 'PCS',
         unit_cost: Number(it.cost ?? it.unit_cost) || 0,
         total_amount: Number(it.rowTotal ?? it.total_amount) || 0,
@@ -13922,10 +13924,12 @@
           return {
             item_code: it.item_code || '',
             description: it.desc || it.description || '',
-            qty: Number(it.qty) || 0,
+            qty: it.qty === null || it.qty === undefined || it.qty === '' ? null : (Number(it.qty) || 0),
             uom: it.uom || '',
             unit_cost: unitCost == null || unitCost === '' ? null : Number(unitCost) || 0,
-            total_amount: lineTotal == null || lineTotal === '' ? null : Number(lineTotal) || 0
+            total_amount: lineTotal == null || lineTotal === '' ? null : Number(lineTotal) || 0,
+            purpose: it.purpose || '',
+            remarks: it.remarks || ''
           };
         });
       }
@@ -13941,13 +13945,13 @@
 
     function mapMisToSbFull(m) {
       const itemsArr = mapMisItemsForSb(m);
-      const totalQty = itemsArr.reduce((s, it) => s + (Number(it.qty) || 0), 0) || 1;
+      const totalQty = itemsArr.reduce((s, it) => s + (Number(it.qty) || 0), 0);
       return {
         id: String(m.id),
         mis_no: m.mis_no || '',
         issue_date: normalizeIsoDate(m.date),
         department: m.project_dept || 'Admin',
-        issued_to: m.recipient_name || 'Personnel',
+        issued_to: m.recipient_name ?? 'Personnel',
         purpose: m.purpose || '',
         tagged_equipment_plate: m.tagged_plate || '',
         items: itemsArr,
@@ -13962,13 +13966,13 @@
 
     function mapMisToSbCore(m) {
       const itemsArr = mapMisItemsForSb(m);
-      const totalQty = itemsArr.reduce((s, it) => s + (Number(it.qty) || 0), 0) || 1;
+      const totalQty = itemsArr.reduce((s, it) => s + (Number(it.qty) || 0), 0);
       return {
         id: String(m.id),
         mis_no: m.mis_no || '',
         issue_date: normalizeIsoDate(m.date),
         department: m.project_dept || 'Admin',
-        issued_to: m.recipient_name || 'Personnel',
+        issued_to: m.recipient_name ?? 'Personnel',
         purpose: m.purpose || '',
         items: itemsArr,
         total_qty: totalQty,
@@ -14568,7 +14572,9 @@
 
         // 2. Pull Master Data Registries, POs, Receiving Reports & Material Issuances
         const mapSbItemsToLocal = (items, preserveMissingValues = false) => (Array.isArray(items) ? items : []).map(it => {
-          const qty = Number(it.qty) || 0;
+          const qtyRaw = it.qty;
+          const missingQty = qtyRaw === null || qtyRaw === undefined || qtyRaw === '';
+          const qty = missingQty && preserveMissingValues ? null : Number(qtyRaw) || 0;
           const costRaw = it.cost ?? it.unit_cost;
           const totalRaw = it.rowTotal ?? it.total_amount;
           const missingCost = costRaw === null || costRaw === undefined || costRaw === '';
@@ -14583,6 +14589,10 @@
             rowTotal: missingTotal && preserveMissingValues
               ? null
               : (Number(totalRaw) || (qty * (cost || 0))),
+            ...(preserveMissingValues ? {
+              purpose: it.purpose || '',
+              remarks: it.remarks || ''
+            } : {}),
             ...(it.posted_target ? {
               posted_target: it.posted_target,
               posted_item_code: it.posted_item_code || it.item_code || '',
@@ -14835,7 +14845,7 @@
               id: r.id,
               mis_no: r.mis_no || '',
               date: r.issue_date || r.date || '',
-              recipient_name: r.issued_to || r.recipient_name || 'Personnel',
+              recipient_name: r.issued_to ?? r.recipient_name ?? 'Personnel',
               project: projVal,
               department: actualDeptVal,
               project_dept: deptVal,
