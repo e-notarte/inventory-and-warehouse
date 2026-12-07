@@ -6437,6 +6437,7 @@
     let purchaseOrders = [];
     let receivingReports = [];
     let materialIssuances = [];
+    let misMigrationSyncPromise = Promise.resolve();
     let suppliesRequests = [];
     let directoryEntries = [];
     let fixedAssets = [];
@@ -8355,7 +8356,6 @@
         return misNo && date && recipient ? `${misNo}|${date}|${recipient}` : '';
       };
       const existingMisRecords = new Set(materialIssuances.map(getBusinessKey).filter(Boolean));
-      let misAdded = 0;
 
       misSrc.materialIssuances.forEach(rawMis => {
         const id = String(rawMis.id);
@@ -8369,16 +8369,20 @@
           existingMisIds.add(id);
           if (misKey) existingMisNos.add(misKey);
           if (businessKey) existingMisRecords.add(businessKey);
-          misAdded++;
         }
       });
 
-      if (misAdded > 0) {
-        localStorage.setItem(MIS_KEY, JSON.stringify(materialIssuances));
-        sbSyncBackground(() => sbUpsertRows('material_issuances', materialIssuances, mapMisToSbFull, mapMisToSbCore, 'id'));
-        reconcileInventoryStockFromIssuances(true);
-      }
-      localStorage.setItem(migrationKey, '1');
+      localStorage.setItem(MIS_KEY, JSON.stringify(materialIssuances));
+      reconcileInventoryStockFromIssuances(true);
+      misMigrationSyncPromise = sbUpsertRows('material_issuances', materialIssuances, mapMisToSbFull, mapMisToSbCore, 'id')
+        .then(result => {
+          if (!result.ok) {
+            console.error('[MIS Migration] Supabase upload failed; migration can be retried.', result);
+            return result;
+          }
+          localStorage.setItem(migrationKey, '1');
+          return result;
+        });
     }
 
     function migrate2026RecordsIfNeeded() {
@@ -14496,6 +14500,12 @@
 
     async function pullFromSupabase() {
       try {
+        const misMigrationResult = await misMigrationSyncPromise;
+        if (misMigrationResult && misMigrationResult.ok === false) {
+          console.error('[MIS Migration] Skipping cloud pull until seeded records sync successfully.');
+          return;
+        }
+
         // 1. Pull Supplies Requests + Line Items from Supabase
         const supRes = await fetch(`${SUPABASE_URL}/rest/v1/supplies_requests?select=*,supplies_items(*)&order=created_at.desc&limit=200`, {
           headers: sbHeaders()
