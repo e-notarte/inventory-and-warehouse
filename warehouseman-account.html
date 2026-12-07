@@ -4934,7 +4934,7 @@
         <div class="view-header">
           <div class="view-title-group">
             <h2><i class="fa-solid fa-screwdriver-wrench" style="color:var(--accent);"></i> Services Registry</h2>
-            <p>Recorded Services from Receiving Report slips with Item Code entry.</p>
+            <p>Recorded Services from Receiving Report slips. Item codes are optional.</p>
           </div>
           <div class="view-action-group">
             <button type="button" class="btn btn-outline" onclick="exportCategoryRegistryCSV('services')">
@@ -4949,7 +4949,7 @@
               <div class="search-input-wrap">
                 <i class="fa-solid fa-search"></i>
                 <input type="text" id="servicesSearchInput"
-                  placeholder="Search item code, service description, RR #, PO #, or supplier..."
+                  placeholder="Search service description, RR #, PO #, or supplier..."
                   oninput="renderServicesTable()">
               </div>
               <span id="servicesSummaryPill" class="po-line-items-badge">0 Services • ₱ 0.00</span>
@@ -4959,7 +4959,6 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Item Code</th>
                     <th>Service Description</th>
                     <th>RR No. / PO No.</th>
                     <th>Date Received</th>
@@ -4988,8 +4987,7 @@
           <div class="view-title-group">
             <h2><i class="fa-solid fa-truck-pickup" style="color:var(--accent);"></i> Vehicle Repair &amp; PMS Registry
             </h2>
-            <p>Recorded Preventive Maintenance (PMS) &amp; Vehicle Repairs from Receiving Reports with Item / Unit Code
-              entry.</p>
+            <p>Recorded Preventive Maintenance (PMS) &amp; Vehicle Repairs from Receiving Reports. Item codes are optional.</p>
           </div>
           <div class="view-action-group">
             <button type="button" class="btn btn-primary" onclick="openVehiclePmsAssignmentModal()">
@@ -5007,7 +5005,7 @@
               <div class="search-input-wrap">
                 <i class="fa-solid fa-search"></i>
                 <input type="text" id="vehiclePmsSearchInput"
-                  placeholder="Search item code, unit / plate code, description, RR #, PO #, or supplier..."
+                  placeholder="Search unit / plate code, description, RR #, PO #, or supplier..."
                   oninput="renderVehiclePmsTable()">
               </div>
               <span id="vehiclePmsSummaryPill" class="po-line-items-badge">0 Records • ₱ 0.00</span>
@@ -5017,7 +5015,6 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Item / Unit Code</th>
                     <th>Repair / PMS Description</th>
                     <th>RR No. / PO No.</th>
                     <th>Date Received</th>
@@ -6489,7 +6486,8 @@
         navBadgeId: 'navServicesCount',
         emptyIcon: 'fa-screwdriver-wrench',
         emptyTitle: 'No Services Recorded Yet',
-        emptyHint: 'Click "Slip" on a Services Receiving Report and enter an Item Code to record services here.',
+        emptyHint: 'Click "Slip" on a Services Receiving Report and choose Record Items. Item codes are not required.',
+        showItemCode: false,
         unitWord: 'Service',
         csvFilename: 'Services_Registry.csv',
         defaultType: 'Services',
@@ -6508,7 +6506,8 @@
         navBadgeId: 'navVehiclePmsCount',
         emptyIcon: 'fa-truck-pickup',
         emptyTitle: 'No Vehicle Repair & PMS Records Yet',
-        emptyHint: 'Click "Slip" on a Vehicle Repair & Maintenance Receiving Report and enter an Item Code to record entries here.',
+        emptyHint: 'Click "Slip" on a Vehicle Repair & Maintenance Receiving Report and choose Record Items. Item codes are not required.',
+        showItemCode: false,
         unitWord: 'Record',
         csvFilename: 'Vehicle_Repair_PMS_Registry.csv',
         defaultType: 'Vehicle Repair & Maintenance',
@@ -6902,6 +6901,10 @@
       return CATEGORY_REGISTRIES[targetKey]?.label || targetKey || 'Registry';
     }
 
+    function isItemCodeOptionalTarget(target) {
+      return target?.key === 'services' || target?.key === 'vehicle_pms';
+    }
+
     function populateSlipItemCodeDatalist() {
       const dl = document.getElementById('slipItemCodeList');
       if (!dl) return;
@@ -7062,7 +7065,11 @@
       if (printSpan) printSpan.textContent = cleanCode;
       const statusEl = document.getElementById(`slipRowStatus_${rowIdx}`);
       if (!statusEl) return;
-      if (!cleanCode || isCleared) {
+      if (!cleanCode && target && isItemCodeOptionalTarget(target) && !isCleared) {
+        statusEl.className = 'slip-item-code-status recorded recorded-compact no-print';
+        statusEl.title = `Recorded in ${target.label}; item code not required`;
+        statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+      } else if (!cleanCode || isCleared) {
         statusEl.className = 'slip-item-code-status pending no-print';
         statusEl.title = 'Enter an Item Code to record this item';
         statusEl.innerHTML = 'Pending Item Code';
@@ -7111,13 +7118,16 @@
       const item = items[rowIdx];
       if (!item) return { ok: false, reason: 'missing_item' };
 
+      const normalizedType = normalizeItemType(r.item_type || r.expense_account || '');
+      const target = getRegistryTargetForItemType(normalizedType);
+      const itemCodeOptional = isItemCodeOptionalTarget(target);
       const code = String(rawVal || '').trim();
       const inputEl = document.getElementById(`slipItemCodeInput_${rowIdx}`);
       if (inputEl && inputEl.value !== code) inputEl.value = code;
 
       item.item_code = code;
 
-      if (!code) {
+      if (!code && !itemCodeOptional) {
         if (item.posted_target) {
           reverseRrItemPosting(r, rowIdx, item);
           localStorage.setItem(RR_KEY, JSON.stringify(receivingReports));
@@ -7128,12 +7138,14 @@
         return { ok: true, skipped: true };
       }
 
-      const normalizedType = normalizeItemType(r.item_type || r.expense_account || '');
-      const target = getRegistryTargetForItemType(normalizedType);
       if (!target) {
+        if (!code) {
+          updateSlipRowUiStatus(rowIdx, '', null, true);
+          return { ok: false, reason: 'missing_type' };
+        }
         localStorage.setItem(RR_KEY, JSON.stringify(receivingReports));
         updateSlipRowUiStatus(rowIdx, code, null);
-        setSlipRecordBanner('warning', `Item Code "${code}" saved, but please select an Item Type above to record it to Inventory, Fixed Asset Registry, Services, or Capex.`);
+        setSlipRecordBanner('warning', `Item Code "${code}" saved. Select an Item Type above to route it; Services and Vehicle Repair & Maintenance can be recorded without an Item Code.`);
         if (!options.silentAlert) {
           document.getElementById('slipRrItemTypeSelect')?.focus();
         }
@@ -7159,7 +7171,9 @@
       populateSlipItemCodeDatalist();
       renderAll();
 
-      setSlipRecordBanner('success', `Recorded "${code}" (${item.desc || 'Item'}) to ${target.label}.`);
+      setSlipRecordBanner('success', itemCodeOptional
+        ? `Recorded ${item.desc || 'item'} to ${target.label}.`
+        : `Recorded "${code}" (${item.desc || 'Item'}) to ${target.label}.`);
       return { ok: true, target, code, desc: item.desc || 'Item', alreadySame };
     }
 
@@ -7186,7 +7200,7 @@
       items.forEach((it, idx) => {
         const inp = document.getElementById(`slipItemCodeInput_${idx}`);
         const val = inp ? inp.value.trim() : (it.item_code || '').trim();
-        if (val) {
+        if (val || isItemCodeOptionalTarget(target) || it.posted_target) {
           const res = recordRrItemCodeEntry(rrId, idx, val, { silentAlert: true });
           if (res.ok && !res.skipped) recordedCount++;
         } else {
@@ -7200,11 +7214,12 @@
       renderAll();
 
       if (!target) {
-        setSlipRecordBanner('warning', 'Select an Item Type to route entered Item Codes.');
+        setSlipRecordBanner('warning', 'Select an Item Type to route this report.');
       } else if (recordedCount > 0) {
+        openDocumentSlip('rr', rrId);
         setSlipRecordBanner('success', `Updated Item Type to "${normalized}" and recorded ${recordedCount} item(s) to ${target.label}.`);
       } else {
-        setSlipRecordBanner('', '');
+        openDocumentSlip('rr', rrId);
       }
     }
 
@@ -7231,33 +7246,33 @@
       const inputs = items.map((_, idx) => document.getElementById(`slipItemCodeInput_${idx}`));
       const hasAnyCode = inputs.some(inp => inp && inp.value.trim());
 
-      if (!hasAnyCode) {
+      const normalizedType = normalizeItemType(r.item_type || r.expense_account || '');
+      const target = getRegistryTargetForItemType(normalizedType);
+      if (!target) {
+        setSlipRecordBanner('warning', 'Please select an Item Type above to route this report.');
+        document.getElementById('slipRrItemTypeSelect')?.focus();
+        return;
+      }
+
+      if (!isItemCodeOptionalTarget(target) && !hasAnyCode) {
         setSlipRecordBanner('warning', 'Please enter at least one Item Code in the field before recording.');
         inputs[0]?.focus();
         return;
       }
 
-      const normalizedType = normalizeItemType(r.item_type || r.expense_account || '');
-      const target = getRegistryTargetForItemType(normalizedType);
-      if (!target) {
-        setSlipRecordBanner('warning', 'Please select an Item Type above to route the entered Item Code(s).');
-        document.getElementById('slipRrItemTypeSelect')?.focus();
-        return;
-      }
-
       const recorded = [];
       for (let i = 0; i < items.length; i++) {
-        const val = inputs[i]?.value.trim() || '';
+        const val = inputs[i]?.value.trim() || items[i].item_code || '';
         const res = recordRrItemCodeEntry(rrId, i, val, { silentAlert: true });
         if (res.ok && !res.skipped) {
-          recorded.push(`${res.code} — ${res.desc}`);
+          recorded.push(res.code ? `${res.code} — ${res.desc}` : res.desc);
         }
       }
 
       if (recorded.length > 0) {
         showSystemAlert(
           `Recorded to ${target.label}`,
-          `Saved ${recorded.length} item(s) from ${r.rr_no} into ${target.label}:\n${recorded.join('\n')}`,
+          `Saved ${recorded.length} item(s) from ${r.rr_no} into ${target.label}${isItemCodeOptionalTarget(target) ? ' (item codes not required)' : ''}:\n${recorded.join('\n')}`,
           true
         );
       }
@@ -7509,12 +7524,12 @@
 
       const rrEntryToolbarHtml = type === 'rr' ? (rrRecord._isArchivedBackup ? `
         <div class="slip-entry-toolbar no-print" style="background:#fffbeb; border-color:#fde68a; color:#92400e;">
-          <span><i class="fa-solid fa-box-archive"></i> <strong>Archived Backup Copy</strong> — This RR was removed from the active list. Restore it in RR Masterfile Register to edit Item Codes.</span>
+          <span><i class="fa-solid fa-box-archive"></i> <strong>Archived Backup Copy</strong> — This RR was removed from the active list. Restore it in RR Masterfile Register to edit or route it.</span>
         </div>
       ` : `
         <div class="slip-entry-toolbar no-print">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong><i class="fa-solid fa-barcode"></i> Item Code Entry</strong>
+            <strong><i class="fa-solid ${isItemCodeOptionalTarget(rrTarget) ? 'fa-list-check' : 'fa-barcode'}"></i> ${isItemCodeOptionalTarget(rrTarget) ? 'Record Items' : 'Item Code Entry'}</strong>
             <label for="slipRrItemTypeSelect" style="margin:0; color:#0369a1; font-weight:600;">Item Type:</label>
             <select id="slipRrItemTypeSelect" onchange="onSlipItemTypeChange('${rrRecord.id}', this.value)">
               <option value="" ${!rrNormalizedType ? 'selected' : ''}>-- Select Item Type --</option>
@@ -7525,6 +7540,7 @@
               <option value="Vehicle Repair &amp; Maintenance" ${rrNormalizedType === 'Vehicle Repair & Maintenance' ? 'selected' : ''}>Vehicle Repair &amp; Maintenance</option>
               <option value="Capital Expenditure" ${rrNormalizedType === 'Capital Expenditure' ? 'selected' : ''}>Capital Expenditure</option>
             </select>
+            ${isItemCodeOptionalTarget(rrTarget) ? '<span style="font-size:0.72rem; color:#475569;">Item codes are not required for this type.</span>' : ''}
           </div>
           <span id="slipTargetRoutePill" class="slip-target-pill">
             ${rrTarget ? `<i class="fa-solid fa-arrow-right"></i> Records to: ${escapeHtml(rrTarget.label)}` : '<i class="fa-solid fa-circle-info"></i> Select Item Type to Route'}
@@ -7578,7 +7594,9 @@
             ? 'Pending Item Code'
             : (resolvedTargetLabel ? `<i class="fa-solid fa-circle-check"></i>` : 'Select Item Type');
 
-          const codeEditorHtml = rrRecord._isArchivedBackup
+          const codeEditorHtml = isItemCodeOptionalTarget(rrTarget)
+            ? ''
+            : rrRecord._isArchivedBackup
             ? (cleanItemCode ? `<span class="mrr-inline-code-bar"><span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.72rem; font-weight:700; color:#172e54;">${escapeHtml(cleanItemCode)}</span></span>` : '')
             : `
               <span class="mrr-inline-code-bar">
@@ -7615,8 +7633,8 @@
               <td style="text-align:center; font-weight:600;">${escapeHtml(poRefVal)}</td>
               <td style="text-align:center; font-weight:600;">${q}</td>
               <td style="text-align:center; text-transform:uppercase; font-weight:600;">${escapeHtml(it.uom || 'PCS')}</td>
-              <td style="text-align:right; font-weight:600;">${formatCurrency(c)}</td>
-              <td style="text-align:right; font-weight:700;">${formatCurrency(rt)}</td>
+              <td style="text-align:right; font-weight:600;">${c === null ? '—' : formatCurrency(c)}</td>
+              <td style="text-align:right; font-weight:700;">${rt === null ? '—' : formatCurrency(rt)}</td>
             </tr>
           `;
         }).join('');
@@ -7759,7 +7777,7 @@
           <div class="slip-actions-bar no-print" style="margin-top:14px;">
             ${!rrRecord._isArchivedBackup ? `
               <button type="button" class="btn-slip-action btn-slip-record" onclick="saveAndRecordRrSlip('${rrRecord.id}')">
-                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Record Item Code
+                <i class="fa-solid fa-floppy-disk"></i> ${isItemCodeOptionalTarget(rrTarget) ? 'Record Items' : 'Save &amp; Record Item Code'}
               </button>
             ` : ''}
             ${!rrRecord._isArchivedBackup && rrTarget?.key === 'vehicle_pms' ? `
@@ -7787,6 +7805,10 @@
           misRecord.tagged_plate && misRecord.tagged_plate !== 'N/A' ? `Plate: ${misRecord.tagged_plate}` : ''
         ].filter(Boolean).join(' • ');
         const misRowCount = Math.max(11, items.length);
+        const unpricedItemCount = items.filter(it =>
+          (it.cost === null || it.cost === undefined || it.cost === '') &&
+          (it.rowTotal === null || it.rowTotal === undefined || it.rowTotal === '')
+        ).length;
 
         const misRowsHtml = Array.from({ length: misRowCount }, (_, idx) => {
           const it = items[idx];
@@ -7804,9 +7826,11 @@
             `;
           }
           const q = parseFloat(it.qty) || 0;
-          const c = parseFloat(it.cost) || 0;
-          const rt = it.rowTotal !== undefined ? parseFloat(it.rowTotal) : (q * c);
-          const uomStr = String(it.uom || 'PCS').toUpperCase();
+          const uomStr = String(it.uom || '—').toUpperCase();
+          const hasCost = it.cost !== null && it.cost !== undefined && it.cost !== '';
+          const hasRowTotal = it.rowTotal !== null && it.rowTotal !== undefined && it.rowTotal !== '';
+          const c = hasCost ? (parseFloat(it.cost) || 0) : null;
+          const rt = hasRowTotal ? (parseFloat(it.rowTotal) || 0) : (c !== null ? q * c : null);
           const costCodeStr = it.cost_code || it.item_code || '';
           const rowPurpose = it.purpose || (idx === 0 ? misPurposeFull : '');
 
@@ -7816,8 +7840,8 @@
               <td style="font-weight:700;">${escapeHtml(it.desc || 'Issued Material')}</td>
               <td style="text-align:center; font-family:monospace; font-weight:600;">${escapeHtml(costCodeStr)}</td>
               <td style="text-align:center; font-weight:600;">${q} ${escapeHtml(uomStr)}</td>
-              <td style="text-align:right; font-weight:600;">${formatCurrency(c)}</td>
-              <td style="text-align:right; font-weight:700;">${formatCurrency(rt)}</td>
+              <td style="text-align:right; font-weight:600;">${c === null ? '—' : formatCurrency(c)}</td>
+              <td style="text-align:right; font-weight:700;">${rt === null ? '—' : formatCurrency(rt)}</td>
               <td style="font-size:0.73rem;">${escapeHtml(rowPurpose)}</td>
             </tr>
           `;
@@ -7882,7 +7906,7 @@
                 ${items.length > 1 ? `
                   <tfoot>
                     <tr>
-                      <td colspan="5" style="text-align:right; font-family:Georgia, 'Times New Roman', serif; font-weight:700;">TOTAL AMOUNT</td>
+                      <td colspan="5" style="text-align:right; font-family:Georgia, 'Times New Roman', serif; font-weight:700;">${unpricedItemCount > 0 ? `PRICED LINES SUBTOTAL (${unpricedItemCount} UNPRICED)` : 'TOTAL AMOUNT'}</td>
                       <td style="text-align:right; font-weight:800;">${formatCurrency(grandTotal)}</td>
                       <td></td>
                     </tr>
@@ -8292,7 +8316,8 @@
       } catch (e) { pettyCashVouchers = []; }
       initPettyCashForm();
 
-      // 10. Migrate 2026 PO & MRR records once per browser storage
+      // 10. Import MIS records and migrate 2026 PO & MRR records once per browser storage
+      migrateMisDataIfNeeded();
       migrate2026RecordsIfNeeded();
 
       populateItemDropdowns();
@@ -8305,6 +8330,54 @@
       if (navigator.onLine && getOfflineQueue().length > 0) {
         flushOfflineQueueAndSync();
       }
+    }
+
+    function migrateMisDataIfNeeded() {
+      const misSrc = typeof migratedMisData !== 'undefined'
+        ? migratedMisData
+        : (window.migratedMisData || null);
+      if (!misSrc || !Array.isArray(misSrc.materialIssuances) || misSrc.materialIssuances.length === 0) return;
+
+      const migrationVersion = String(misSrc.meta?.migration_key || '').trim();
+      const migrationKey = migrationVersion
+        ? `warehouse_migrated_mis_${migrationVersion}`
+        : 'warehouse_migrated_mis_applied_v1';
+      if (localStorage.getItem(migrationKey) === '1') return;
+
+      const allowDuplicateMisNos = misSrc.meta?.allow_duplicate_mis_no === true;
+      const existingMisIds = new Set(materialIssuances.map(m => String(m.id)));
+      const existingMisNos = new Set(materialIssuances.map(m => String(m.mis_no || '').trim().toUpperCase()));
+      const getBusinessKey = m => {
+        const misNo = String(m.mis_no || '').trim().toUpperCase();
+        const date = String(m.date || '').trim();
+        const recipient = String(m.recipient_name || '').trim().toUpperCase();
+        return misNo && date && recipient ? `${misNo}|${date}|${recipient}` : '';
+      };
+      const existingMisRecords = new Set(materialIssuances.map(getBusinessKey).filter(Boolean));
+      let misAdded = 0;
+
+      misSrc.materialIssuances.forEach(rawMis => {
+        const id = String(rawMis.id);
+        const misKey = String(rawMis.mis_no || '').trim().toUpperCase();
+        const businessKey = getBusinessKey(rawMis);
+        const alreadyExists = allowDuplicateMisNos
+          ? (businessKey && existingMisRecords.has(businessKey))
+          : (misKey && existingMisNos.has(misKey));
+        if (!existingMisIds.has(id) && !alreadyExists) {
+          materialIssuances.push(JSON.parse(JSON.stringify(rawMis)));
+          existingMisIds.add(id);
+          if (misKey) existingMisNos.add(misKey);
+          if (businessKey) existingMisRecords.add(businessKey);
+          misAdded++;
+        }
+      });
+
+      if (misAdded > 0) {
+        localStorage.setItem(MIS_KEY, JSON.stringify(materialIssuances));
+        sbSyncBackground(() => sbUpsertRows('material_issuances', materialIssuances, mapMisToSbFull, mapMisToSbCore, 'id'));
+        reconcileInventoryStockFromIssuances(true);
+      }
+      localStorage.setItem(migrationKey, '1');
     }
 
     function migrate2026RecordsIfNeeded() {
@@ -8370,32 +8443,6 @@
       }
       localStorage.setItem(MIGRATION_2026_KEY, '1');
 
-      // 3. Material Issuances (MIS) Migration
-      const misSrc = typeof migratedMisData !== 'undefined'
-        ? migratedMisData
-        : (window.migratedMisData || null);
-
-      let misAdded = 0;
-      if (misSrc && Array.isArray(misSrc.materialIssuances) && misSrc.materialIssuances.length > 0 && localStorage.getItem('warehouse_migrated_mis_applied_v1') !== '1') {
-        const existingMisIds = new Set(materialIssuances.map(m => String(m.id)));
-        const existingMisNos = new Set(materialIssuances.map(m => String(m.mis_no || '').trim().toUpperCase()));
-        misSrc.materialIssuances.forEach(rawMis => {
-          const misKey = String(rawMis.mis_no || '').trim().toUpperCase();
-          if (!existingMisIds.has(String(rawMis.id)) && (!misKey || !existingMisNos.has(misKey))) {
-            materialIssuances.push(JSON.parse(JSON.stringify(rawMis)));
-            existingMisIds.add(String(rawMis.id));
-            if (misKey) existingMisNos.add(misKey);
-            misAdded++;
-          }
-        });
-
-        if (misAdded > 0) {
-          localStorage.setItem(MIS_KEY, JSON.stringify(materialIssuances));
-          sbSyncBackground(() => sbUpsertRows('material_issuances', materialIssuances, mapMisToSbFull, mapMisToSbCore, 'id'));
-          reconcileInventoryStockFromIssuances(true);
-        }
-        localStorage.setItem('warehouse_migrated_mis_applied_v1', '1');
-      }
     }
 
     function populateItemDropdowns() {
@@ -9939,6 +9986,18 @@
 
     function hasAllItemCodesProvided(r) {
       if (!r) return false;
+      const target = getRegistryTargetForItemType(r.item_type || r.expense_account || '');
+      if (isItemCodeOptionalTarget(target)) {
+        const cfg = CATEGORY_REGISTRIES[target.key];
+        const hasLinkedRecords = cfg.getList().some(record => String(record.rr_id || '') === String(r.id));
+        if (Array.isArray(r.items) && r.items.length > 0) {
+          return r.items.every((item, index) =>
+            item.posted_target === target.key ||
+            cfg.getList().some(record => String(record.id) === `${cfg.idPrefix}_${r.id}_${index}`)
+          );
+        }
+        return hasLinkedRecords;
+      }
       if (Array.isArray(r.items) && r.items.length > 0) {
         return r.items.every(it => String(it.item_code || '').trim().length > 0);
       }
@@ -9982,8 +10041,8 @@
           <tr>
             <td colspan="10" style="text-align:center; padding:48px 20px; color:var(--text-muted);">
               <i class="fa-solid fa-circle-check" style="font-size:2rem; opacity:0.65; margin-bottom:10px; display:block; color:var(--success);"></i>
-              <strong style="font-size:0.95rem;">All Receiving Reports Have Item Codes Assigned</strong>
-              <div style="font-size:0.82rem; margin-top:4px;">Coded Receiving Reports are stored in the RR Masterfile Register and routed to their respective registries.</div>
+              <strong style="font-size:0.95rem;">All Receiving Reports Have Been Routed</strong>
+              <div style="font-size:0.82rem; margin-top:4px;">Completed Receiving Reports are stored in the RR Masterfile Register and routed to their respective registries.</div>
               <button type="button" class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="switchView('view-rr-masterfile', document.querySelector('.nav-item[data-view=&quot;view-rr-masterfile&quot;] a'))">
                 <i class="fa-solid fa-box-archive"></i> View RR Masterfile Register
               </button>
@@ -10600,6 +10659,10 @@
       }
 
       tbody.innerHTML = list.map(m => {
+        const unpricedItemCount = Array.isArray(m.items) ? m.items.filter(it =>
+          (it.cost === null || it.cost === undefined || it.cost === '') &&
+          (it.rowTotal === null || it.rowTotal === undefined || it.rowTotal === '')
+        ).length : 0;
         // Resolve project and department cleanly
         let projDisplay = m.project || '';
         let deptDisplay = m.department || '';
@@ -10622,7 +10685,7 @@
             <td>${deptDisplay ? `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700;">${escapeHtml(deptDisplay)}</span>` : '<span style="color:var(--text-muted);">—</span>'}</td>
             <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(m.purpose || '—')}">${escapeHtml(m.purpose || '—')}</td>
             <td style="max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(m.items_desc)}">${escapeHtml(m.items_desc || '—')}</td>
-            <td style="text-align:right; white-space:nowrap;"><strong style="color:var(--primary); font-size:0.88rem;">${formatCurrency(m.total_issuance_value)}</strong></td>
+            <td style="text-align:right; white-space:nowrap;"><strong style="color:var(--primary); font-size:0.88rem;">${formatCurrency(m.total_issuance_value)}</strong>${unpricedItemCount > 0 ? ` <span class="badge" title="At least one source line has no price; total is the priced-lines subtotal." style="background:#fff7ed; color:#9a3412;">Partial</span>` : ''}</td>
             <td style="text-align:center; white-space:nowrap;">
               <button class="btn-slip-row" onclick="openDocumentSlip('mis', '${m.id}')" title="View Material Issuance Slip" style="margin-right:4px;">
                 <i class="fa-solid fa-file-lines"></i> Slip
@@ -10987,6 +11050,7 @@
     function renderCategoryRegistryTable(registryKey) {
       const cfg = CATEGORY_REGISTRIES[registryKey];
       if (!cfg) return;
+      const showItemCode = cfg.showItemCode !== false;
       const tbody = document.getElementById(cfg.tbodyId);
       if (!tbody) return;
 
@@ -11013,7 +11077,7 @@
       if (list.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" style="text-align:center; padding:48px 20px; color:var(--text-muted);">
+            <td colspan="${showItemCode ? 10 : 9}" style="text-align:center; padding:48px 20px; color:var(--text-muted);">
               <i class="fa-solid ${cfg.emptyIcon}" style="font-size:2rem; opacity:0.4; margin-bottom:10px; display:block; color:var(--accent);"></i>
               <strong style="font-size:0.95rem;">${escapeHtml(cfg.emptyTitle)}</strong>
               <div style="font-size:0.82rem; margin-top:4px;">${escapeHtml(cfg.emptyHint)}</div>
@@ -11029,8 +11093,11 @@
         const locText = [it.project, it.department].filter(Boolean).join(' • ') || 'Admin';
         return `
           <tr>
+            ${showItemCode ? `<td>
+              ${it.item_code ? `<span class="code-badge">${escapeHtml(it.item_code)}</span>` : '<span>—</span>'}
+            </td>` : ''}
             <td>
-              <span class="code-badge">${escapeHtml(it.item_code)}</span>
+              <strong>${escapeHtml(it.description)}</strong>
               ${registryKey === 'vehicle_pms' ? `
                 <div style="font-size:0.68rem; margin-top:4px; color:var(--text-muted);">
                   Plate: <strong>${escapeHtml(it.plate_no || 'Unassigned')}</strong>
@@ -11038,7 +11105,6 @@
                 </div>
               ` : ''}
             </td>
-            <td><strong>${escapeHtml(it.description)}</strong></td>
             <td>${escapeHtml(refText)}</td>
             <td>${escapeHtml(formatDisplayDate(it.date_received))}</td>
             <td>${escapeHtml(it.supplier_name || '—')}</td>
@@ -11107,7 +11173,7 @@
       if (rrRecords.length === 0) {
         showSystemAlert(
           'No Vehicle Items Recorded',
-          'Enter the item codes, select Vehicle Repair & Maintenance, and use Save & Record Item Code before assigning this MRR.',
+          'Select Vehicle Repair & Maintenance and choose Record Items before assigning this MRR.',
           false
         );
         return;
@@ -13850,14 +13916,18 @@
 
     function mapMisItemsForSb(m) {
       if (Array.isArray(m.items) && m.items.length > 0) {
-        return m.items.map(it => ({
-          item_code: it.item_code || '',
-          description: it.desc || it.description || '',
-          qty: Number(it.qty) || 0,
-          uom: it.uom || 'PCS',
-          unit_cost: Number(it.cost ?? it.unit_cost) || 0,
-          total_amount: Number(it.rowTotal ?? it.total_amount) || 0
-        }));
+        return m.items.map(it => {
+          const unitCost = it.cost ?? it.unit_cost;
+          const lineTotal = it.rowTotal ?? it.total_amount;
+          return {
+            item_code: it.item_code || '',
+            description: it.desc || it.description || '',
+            qty: Number(it.qty) || 0,
+            uom: it.uom || '',
+            unit_cost: unitCost == null || unitCost === '' ? null : Number(unitCost) || 0,
+            total_amount: lineTotal == null || lineTotal === '' ? null : Number(lineTotal) || 0
+          };
+        });
       }
       return [{
         item_code: '',
@@ -14497,16 +14567,22 @@
         }
 
         // 2. Pull Master Data Registries, POs, Receiving Reports & Material Issuances
-        const mapSbItemsToLocal = (items) => (Array.isArray(items) ? items : []).map(it => {
+        const mapSbItemsToLocal = (items, preserveMissingValues = false) => (Array.isArray(items) ? items : []).map(it => {
           const qty = Number(it.qty) || 0;
-          const cost = Number(it.cost ?? it.unit_cost) || 0;
+          const costRaw = it.cost ?? it.unit_cost;
+          const totalRaw = it.rowTotal ?? it.total_amount;
+          const missingCost = costRaw === null || costRaw === undefined || costRaw === '';
+          const missingTotal = totalRaw === null || totalRaw === undefined || totalRaw === '';
+          const cost = missingCost && preserveMissingValues ? null : Number(costRaw) || 0;
           return {
             item_code: it.item_code || '',
             desc: it.desc || it.description || '',
             qty,
-            uom: it.uom || 'PCS',
+            uom: preserveMissingValues ? (it.uom || '') : (it.uom || 'PCS'),
             cost,
-            rowTotal: Number(it.rowTotal ?? it.total_amount) || (qty * cost),
+            rowTotal: missingTotal && preserveMissingValues
+              ? null
+              : (Number(totalRaw) || (qty * (cost || 0))),
             ...(it.posted_target ? {
               posted_target: it.posted_target,
               posted_item_code: it.posted_item_code || it.item_code || '',
@@ -14754,7 +14830,7 @@
               projVal = p[0].trim();
               actualDeptVal = p[1].trim();
             }
-            const localItems = mapSbItemsToLocal(r.items);
+            const localItems = mapSbItemsToLocal(r.items, true);
             return {
               id: r.id,
               mis_no: r.mis_no || '',
