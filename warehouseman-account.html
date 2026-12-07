@@ -4629,13 +4629,13 @@
                 </select>
               </div>
 
-              <!-- RECIPIENT / DRIVER -->
+              <!-- RECIPIENT -->
               <div class="mrr-field-group">
                 <label for="misRecipientInput">
                   <i class="fa-solid fa-user-tag"></i> Recipient Name <span class="po-req">*</span>
                 </label>
                 <input type="text" id="misRecipientInput" class="form-control-neat"
-                  placeholder="Enter recipient or driver name" required>
+                  placeholder="Enter recipient name" required>
               </div>
 
               <!-- PURPOSE / NOTES -->
@@ -4782,7 +4782,7 @@
                 <tr>
                   <th>Date Issued</th>
                   <th>MIS No.</th>
-                  <th>Recipient / Driver</th>
+                  <th>Recipient</th>
                   <th>Project / Charge To</th>
                   <th>Department</th>
                   <th>Purpose / Notes</th>
@@ -10438,7 +10438,7 @@
 
       const recipient = (document.getElementById('misRecipientInput')?.value || '').trim();
       if (!recipient) {
-        showSystemAlert('Missing Recipient', 'Please enter the Recipient or Driver name.', false);
+        showSystemAlert('Missing Recipient', 'Please enter the recipient name.', false);
         document.getElementById('misRecipientInput')?.focus();
         return;
       }
