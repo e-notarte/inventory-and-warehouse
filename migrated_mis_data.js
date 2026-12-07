@@ -6,7 +6,7 @@ var migratedMisData = {
       "MIS JAN-SEP.xlsx",
       "MIS OCT.xlsx"
     ],
-    "migration_key": "jan_sep_oct_2026_v1",
+    "migration_key": "jan_sep_oct_2026_v2",
     "allow_duplicate_mis_no": true,
     "grouping": "MIS number + date + issued-to; blank MIS-number lines held out",
     "total_issuances": 634,
