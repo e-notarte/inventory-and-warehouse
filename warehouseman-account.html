@@ -1304,6 +1304,123 @@
       color: #38bdf8;
     }
 
+    .vpms-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 320px;
+      flex-wrap: wrap;
+    }
+
+    .vpms-summary-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vpms-pms-repair-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    body.dark-mode .vpms-pms-repair-pill {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .vpms-monthly-strip {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      margin-bottom: 6px;
+      scrollbar-gutter: stable;
+    }
+
+    .vpms-monthly-strip:empty {
+      display: none;
+    }
+
+    .vpms-month-chip {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+
+    .vpms-month-chip:hover {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .vpms-month-chip.active {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.25);
+    }
+
+    .vpms-month-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .vpms-month-chip-total {
+      color: #0284c7;
+      font-weight: 800;
+    }
+
+    .vpms-month-chip-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    body.dark-mode .vpms-month-chip {
+      background: #162033;
+      border-color: #27354f;
+      color: #e2e8f0;
+    }
+
+    body.dark-mode .vpms-month-chip:hover,
+    body.dark-mode .vpms-month-chip.active {
+      background: rgba(2, 132, 199, 0.2);
+      border-color: #38bdf8;
+    }
+
+    body.dark-mode .vpms-month-chip-top {
+      color: #f8fafc;
+    }
+
+    body.dark-mode .vpms-month-chip-total {
+      color: #38bdf8;
+    }
+
     .po-footer-note {
       font-size: 0.81rem;
       color: var(--text-muted);
@@ -5002,14 +5119,29 @@
         <div class="data-card">
           <div class="data-card-body">
             <div class="toolbar-bar">
-              <div class="search-input-wrap">
-                <i class="fa-solid fa-search"></i>
-                <input type="text" id="vehiclePmsSearchInput"
-                  placeholder="Search unit / plate code, description, RR #, PO #, or supplier..."
-                  oninput="renderVehiclePmsTable()">
+              <div class="vpms-toolbar-left">
+                <div class="search-input-wrap">
+                  <i class="fa-solid fa-search"></i>
+                  <input type="text" id="vehiclePmsSearchInput"
+                    placeholder="Search unit / plate code, description, RR #, PO #, or supplier..."
+                    oninput="renderVehiclePmsTable()">
+                </div>
+                <select id="vehiclePmsMonthFilter" onchange="renderVehiclePmsTable()"
+                  class="form-control-neat" style="width:auto; height:38px; min-width:130px;"
+                  aria-label="Filter Vehicle Repair &amp; PMS by month">
+                  <option value="ALL">All Months</option>
+                </select>
               </div>
-              <span id="vehiclePmsSummaryPill" class="po-line-items-badge">0 Records • ₱ 0.00</span>
+              <div class="vpms-summary-group">
+                <span id="vehiclePmsMonthlySummaryPill" class="vpms-pms-repair-pill"
+                  title="Total distinct PMS &amp; Repair jobs (grouped per RR/service visit)">
+                  <i class="fa-solid fa-screwdriver-wrench"></i> 0 PMS &amp; Repairs (0 PMS • 0 Repairs)
+                </span>
+                <span id="vehiclePmsSummaryPill" class="po-line-items-badge">0 Records • ₱ 0.00</span>
+              </div>
             </div>
+            <div id="vehiclePmsMonthlyBreakdown" class="vpms-monthly-strip"
+              aria-label="Monthly PMS and Repairs summary"></div>
 
             <div class="table-responsive">
               <table class="data-table">
@@ -11062,7 +11194,11 @@
 
       const q = (document.getElementById(cfg.searchId)?.value || '').toLowerCase().trim();
       const fullList = cfg.getList();
-      const list = sortByRecentDate(fullList.filter(it => !q ||
+      if (registryKey === 'vehicle_pms') {
+        populateMonthFilterOptions('vehiclePmsMonthFilter', fullList, item => item.date_received);
+      }
+
+      const searchFiltered = sortByRecentDate(fullList.filter(it => !q ||
         (it.item_code || '').toLowerCase().includes(q) ||
         (it.description || '').toLowerCase().includes(q) ||
         (it.rr_no || '').toLowerCase().includes(q) ||
@@ -11073,11 +11209,26 @@
         (it.department || '').toLowerCase().includes(q)
       ), item => item.date_received);
 
+      const selectedMonth = registryKey === 'vehicle_pms'
+        ? (document.getElementById('vehiclePmsMonthFilter')?.value || 'ALL')
+        : 'ALL';
+
+      const list = (registryKey === 'vehicle_pms' && selectedMonth !== 'ALL')
+        ? searchFiltered.filter(it => {
+            const iso = tryToIsoDate(it.date_received);
+            return Boolean(iso && iso.startsWith(selectedMonth));
+          })
+        : searchFiltered;
+
       const summaryEl = document.getElementById(cfg.summaryId);
       if (summaryEl) {
         const totalVal = list.reduce((sum, it) => sum + (parseFloat(it.total_amount) || 0), 0);
         const unitPlural = list.length === 1 ? cfg.unitWord : `${cfg.unitWord}s`;
         summaryEl.textContent = `${list.length} ${unitPlural} • ${formatCurrency(totalVal)}`;
+      }
+
+      if (registryKey === 'vehicle_pms') {
+        renderVehiclePmsMonthlySummary(searchFiltered, list, selectedMonth);
       }
 
       if (list.length === 0) {
@@ -11153,6 +11304,132 @@
 
     function renderVehiclePmsTable() {
       renderCategoryRegistryTable('vehicle_pms');
+    }
+
+    function classifyVehiclePmsJob(records) {
+      const explicitTypes = records
+        .map(r => String(r.vmr_type || '').trim().toUpperCase())
+        .filter(Boolean);
+      const hasExplicitPms = explicitTypes.includes('PMS');
+      const hasExplicitRepair = explicitTypes.includes('REPAIRS');
+      if (hasExplicitPms && !hasExplicitRepair) return 'PMS';
+      if (hasExplicitRepair && !hasExplicitPms) return 'REPAIR';
+
+      const combinedDesc = records
+        .map(r => String(r.description || ''))
+        .join(' ');
+      const pmsPattern = /\b(pms|preventive|check[\s-]*up|change\s*(engine\s*)?oil|oil\s*filter|cabin\s*filter|air\s*filter|fuel\s*filter|engine\s*flush|tune[\s-]*up|periodic|\d+k\s*km|\d+,?000\s*km|greasing|lubrication|disinfection|complete\s*wash|engine\s*detailing|car\s*wash)\b/i;
+      const repairPattern = /\b(repair|overhaul|replace\s*(clutch|brake\s*pad|shock|bushing|bearing|alternator|starter|radiator|compressor|battery|tire|tyre|belt|hose|pump|axle|ball\s*joint|tie\s*rod|wheel|windshield|glass)|welding|repaint|body\s*work|alignment|vulcaniz|leak|troubleshoot|electrical|aircon|a\/c|clutch|transmission|suspension|radiator|battery)\b/i;
+
+      const isPms = pmsPattern.test(combinedDesc);
+      const isRepair = repairPattern.test(combinedDesc);
+      if (isPms && !isRepair) return 'PMS';
+      if (isRepair && !isPms) return 'REPAIR';
+      return isPms ? 'PMS' : 'REPAIR';
+    }
+
+    function toggleVehiclePmsMonthChip(ym) {
+      const sel = document.getElementById('vehiclePmsMonthFilter');
+      if (!sel) return;
+      sel.value = sel.value === ym ? 'ALL' : ym;
+      renderVehiclePmsTable();
+    }
+
+    function renderVehiclePmsMonthlySummary(allMatchingRecords, visibleRecords, selectedMonth) {
+      const pillEl = document.getElementById('vehiclePmsMonthlySummaryPill');
+      const stripEl = document.getElementById('vehiclePmsMonthlyBreakdown');
+
+      const buildMonthStats = (records) => {
+        const monthJobs = new Map();
+        (records || []).forEach(rec => {
+          const iso = tryToIsoDate(rec.date_received);
+          const ym = (iso && iso.length >= 7) ? iso.slice(0, 7) : 'UNKNOWN';
+          const jobKey = getVehiclePmsAssignmentGroupKey(rec);
+          if (!monthJobs.has(ym)) monthJobs.set(ym, new Map());
+          const jobsMap = monthJobs.get(ym);
+          if (!jobsMap.has(jobKey)) jobsMap.set(jobKey, []);
+          jobsMap.get(jobKey).push(rec);
+        });
+
+        const summaryByMonth = [];
+        monthJobs.forEach((jobsMap, ym) => {
+          let pmsCount = 0;
+          let repairCount = 0;
+          let amount = 0;
+          let lineCount = 0;
+          jobsMap.forEach(recs => {
+            const kind = classifyVehiclePmsJob(recs);
+            if (kind === 'PMS') pmsCount++;
+            else repairCount++;
+            lineCount += recs.length;
+            recs.forEach(r => { amount += (parseFloat(r.total_amount) || 0); });
+          });
+          let label = 'Undated';
+          if (ym !== 'UNKNOWN') {
+            const [y, m] = ym.split('-').map(Number);
+            label = `${DATE_MONTH_ABBR[m - 1]}-${y}`;
+          }
+          summaryByMonth.push({
+            ym,
+            label,
+            pms: pmsCount,
+            repairs: repairCount,
+            totalJobs: pmsCount + repairCount,
+            lineCount,
+            amount
+          });
+        });
+
+        return summaryByMonth.sort((a, b) => {
+          if (a.ym === 'UNKNOWN') return 1;
+          if (b.ym === 'UNKNOWN') return -1;
+          return b.ym.localeCompare(a.ym);
+        });
+      };
+
+      const allMonthStats = buildMonthStats(allMatchingRecords);
+      const visibleMonthStats = buildMonthStats(visibleRecords);
+
+      const visPms = visibleMonthStats.reduce((s, m) => s + m.pms, 0);
+      const visRepairs = visibleMonthStats.reduce((s, m) => s + m.repairs, 0);
+      const visTotalJobs = visPms + visRepairs;
+
+      if (pillEl) {
+        if (selectedMonth && selectedMonth !== 'ALL') {
+          const [y, m] = selectedMonth.split('-').map(Number);
+          const mLabel = `${DATE_MONTH_ABBR[m - 1]}-${y}`;
+          pillEl.innerHTML = `<i class="fa-solid fa-screwdriver-wrench"></i> ${escapeHtml(mLabel)}: ${visTotalJobs} PMS &amp; Repairs (${visPms} PMS • ${visRepairs} Repairs)`;
+        } else {
+          const datedMonths = visibleMonthStats.filter(m => m.ym !== 'UNKNOWN').length;
+          const avgPerMonth = datedMonths > 0 ? (visTotalJobs / datedMonths).toFixed(1).replace(/\.0$/, '') : '0';
+          const monthSuffix = datedMonths > 0 ? ` • Avg ${avgPerMonth}/mo (${datedMonths} ${datedMonths === 1 ? 'mo' : 'mos'})` : '';
+          pillEl.innerHTML = `<i class="fa-solid fa-screwdriver-wrench"></i> ${visTotalJobs} PMS &amp; Repairs (${visPms} PMS • ${visRepairs} Repairs)${monthSuffix}`;
+        }
+      }
+
+      if (stripEl) {
+        if (allMonthStats.length === 0) {
+          stripEl.innerHTML = '';
+        } else {
+          stripEl.innerHTML = allMonthStats.map(ms => {
+            const isActive = selectedMonth === ms.ym;
+            const clickable = ms.ym !== 'UNKNOWN';
+            return `
+              <button type="button" class="vpms-month-chip ${isActive ? 'active' : ''}"
+                ${clickable ? `onclick="toggleVehiclePmsMonthChip('${ms.ym}')"` : 'disabled'}
+                title="${clickable ? `Click to filter ${ms.label} (${ms.lineCount} line items)` : `${ms.lineCount} undated line items`}">
+                <div class="vpms-month-chip-top">
+                  <span><i class="fa-regular fa-calendar" style="margin-right:4px; opacity:0.75;"></i>${escapeHtml(ms.label)}</span>
+                  <span class="vpms-month-chip-total">${ms.totalJobs} ${ms.totalJobs === 1 ? 'Job' : 'Jobs'}</span>
+                </div>
+                <div class="vpms-month-chip-sub">
+                  ${ms.pms} PMS • ${ms.repairs} Repairs • ${formatCurrency(ms.amount)}
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+      }
     }
 
     function normalizeVehiclePlate(value) {
