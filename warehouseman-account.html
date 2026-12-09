@@ -1341,16 +1341,18 @@
 
     .vpms-monthly-strip {
       display: flex;
-      align-items: stretch;
+      align-items: center;
       gap: 8px;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      max-inline-size: 100%;
       padding: 2px 0 12px;
-      margin-bottom: 6px;
-      scrollbar-gutter: stable;
+      margin-bottom: 4px;
     }
 
     .vpms-monthly-strip:empty {
       display: none;
+      padding: 0;
+      margin: 0;
     }
 
     .vpms-month-chip {
@@ -11408,26 +11410,27 @@
       }
 
       if (stripEl) {
-        if (allMonthStats.length === 0) {
+        if (!selectedMonth || selectedMonth === 'ALL') {
           stripEl.innerHTML = '';
         } else {
-          stripEl.innerHTML = allMonthStats.map(ms => {
-            const isActive = selectedMonth === ms.ym;
-            const clickable = ms.ym !== 'UNKNOWN';
-            return `
-              <button type="button" class="vpms-month-chip ${isActive ? 'active' : ''}"
-                ${clickable ? `onclick="toggleVehiclePmsMonthChip('${ms.ym}')"` : 'disabled'}
-                title="${clickable ? `Click to filter ${ms.label} (${ms.lineCount} line items)` : `${ms.lineCount} undated line items`}">
+          const activeStat = allMonthStats.find(ms => ms.ym === selectedMonth);
+          if (!activeStat) {
+            stripEl.innerHTML = '';
+          } else {
+            stripEl.innerHTML = `
+              <button type="button" class="vpms-month-chip active"
+                onclick="toggleVehiclePmsMonthChip('${activeStat.ym}')"
+                title="Click to return to All Months (${activeStat.lineCount} line items)">
                 <div class="vpms-month-chip-top">
-                  <span><i class="fa-regular fa-calendar" style="margin-right:4px; opacity:0.75;"></i>${escapeHtml(ms.label)}</span>
-                  <span class="vpms-month-chip-total">${ms.totalJobs} ${ms.totalJobs === 1 ? 'Job' : 'Jobs'}</span>
+                  <span><i class="fa-regular fa-calendar" style="margin-right:4px; opacity:0.75;"></i>${escapeHtml(activeStat.label)}</span>
+                  <span class="vpms-month-chip-total">${activeStat.totalJobs} ${activeStat.totalJobs === 1 ? 'Job' : 'Jobs'} &times;</span>
                 </div>
                 <div class="vpms-month-chip-sub">
-                  ${ms.pms} PMS • ${ms.repairs} Repairs • ${formatCurrency(ms.amount)}
+                  ${activeStat.pms} PMS • ${activeStat.repairs} Repairs • ${formatCurrency(activeStat.amount)}
                 </div>
               </button>
             `;
-          }).join('');
+          }
         }
       }
     }
