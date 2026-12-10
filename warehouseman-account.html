@@ -5012,14 +5012,28 @@
         <div class="data-card">
           <div class="data-card-body">
             <div class="toolbar-bar">
-              <div class="search-input-wrap">
-                <i class="fa-solid fa-search"></i>
-                <input type="text" id="fixedAssetsSearchInput"
-                  placeholder="Search item code, description, RR #, PO #, or supplier..."
-                  oninput="renderFixedAssetsTable()">
+              <div class="vpms-toolbar-left">
+                <div class="search-input-wrap">
+                  <i class="fa-solid fa-search"></i>
+                  <input type="text" id="fixedAssetsSearchInput"
+                    placeholder="Search item code, description, RR #, PO #, or supplier..."
+                    oninput="renderFixedAssetsTable()">
+                </div>
+                <select id="fixedAssetsMonthFilter" onchange="renderFixedAssetsTable()"
+                  class="form-control-neat" style="width:auto; height:38px; min-width:130px;"
+                  aria-label="Filter Fixed Assets by month">
+                  <option value="ALL">All Months</option>
+                </select>
               </div>
-              <span id="fixedAssetsSummaryPill" class="po-line-items-badge">0 Assets • ₱ 0.00</span>
+              <div class="vpms-summary-group">
+                <span id="fixedAssetsMonthlySummaryPill" class="vpms-pms-repair-pill">
+                  <i class="fa-solid fa-cubes"></i> 0 Fixed Assets
+                </span>
+                <span id="fixedAssetsSummaryPill" class="po-line-items-badge">0 Assets • ₱ 0.00</span>
+              </div>
             </div>
+            <div id="fixedAssetsMonthlyBreakdown" class="vpms-monthly-strip"
+              aria-label="Monthly fixed asset summary"></div>
 
             <div class="table-responsive">
               <table class="data-table">
@@ -11196,8 +11210,9 @@
 
       const q = (document.getElementById(cfg.searchId)?.value || '').toLowerCase().trim();
       const fullList = cfg.getList();
-      if (registryKey === 'vehicle_pms') {
-        populateMonthFilterOptions('vehiclePmsMonthFilter', fullList, item => item.date_received);
+      if (registryKey === 'vehicle_pms' || registryKey === 'fixed_assets') {
+        const monthFilterId = registryKey === 'vehicle_pms' ? 'vehiclePmsMonthFilter' : 'fixedAssetsMonthFilter';
+        populateMonthFilterOptions(monthFilterId, fullList, item => item.date_received);
       }
 
       const searchFiltered = sortByRecentDate(fullList.filter(it => !q ||
@@ -11211,11 +11226,11 @@
         (it.department || '').toLowerCase().includes(q)
       ), item => item.date_received);
 
-      const selectedMonth = registryKey === 'vehicle_pms'
-        ? (document.getElementById('vehiclePmsMonthFilter')?.value || 'ALL')
+      const selectedMonth = registryKey === 'vehicle_pms' || registryKey === 'fixed_assets'
+        ? (document.getElementById(registryKey === 'vehicle_pms' ? 'vehiclePmsMonthFilter' : 'fixedAssetsMonthFilter')?.value || 'ALL')
         : 'ALL';
 
-      const list = (registryKey === 'vehicle_pms' && selectedMonth !== 'ALL')
+      const list = ((registryKey === 'vehicle_pms' || registryKey === 'fixed_assets') && selectedMonth !== 'ALL')
         ? searchFiltered.filter(it => {
             const iso = tryToIsoDate(it.date_received);
             return Boolean(iso && iso.startsWith(selectedMonth));
@@ -11225,12 +11240,15 @@
       const summaryEl = document.getElementById(cfg.summaryId);
       if (summaryEl) {
         const totalVal = list.reduce((sum, it) => sum + (parseFloat(it.total_amount) || 0), 0);
-        const unitPlural = list.length === 1 ? cfg.unitWord : `${cfg.unitWord}s`;
+        const unitWord = registryKey === 'fixed_assets' ? 'Record' : cfg.unitWord;
+        const unitPlural = list.length === 1 ? unitWord : `${unitWord}s`;
         summaryEl.textContent = `${list.length} ${unitPlural} • ${formatCurrency(totalVal)}`;
       }
 
       if (registryKey === 'vehicle_pms') {
         renderVehiclePmsMonthlySummary(searchFiltered, list, selectedMonth);
+      } else if (registryKey === 'fixed_assets') {
+        renderFixedAssetsMonthlySummary(searchFiltered, list, selectedMonth);
       }
 
       if (list.length === 0) {
@@ -11306,6 +11324,58 @@
 
     function renderVehiclePmsTable() {
       renderCategoryRegistryTable('vehicle_pms');
+    }
+
+    function toggleFixedAssetsMonthChip(ym) {
+      const sel = document.getElementById('fixedAssetsMonthFilter');
+      if (!sel) return;
+      sel.value = sel.value === ym ? 'ALL' : ym;
+      renderFixedAssetsTable();
+    }
+
+    function renderFixedAssetsMonthlySummary(allMatchingAssets, visibleAssets, selectedMonth) {
+      const pillEl = document.getElementById('fixedAssetsMonthlySummaryPill');
+      const stripEl = document.getElementById('fixedAssetsMonthlyBreakdown');
+      const amountFor = assets => assets.reduce((sum, asset) => sum + (parseFloat(asset.total_amount) || 0), 0);
+
+      if (pillEl) {
+        const label = selectedMonth && selectedMonth !== 'ALL'
+          ? (() => {
+              const [year, month] = selectedMonth.split('-').map(Number);
+              return `${DATE_MONTH_ABBR[month - 1]}-${year}: `;
+            })()
+          : '';
+        pillEl.innerHTML = `<i class="fa-solid fa-cubes"></i> ${label}${visibleAssets.length} Fixed ${visibleAssets.length === 1 ? 'Asset' : 'Assets'}`;
+      }
+
+      if (!stripEl) return;
+      if (!selectedMonth || selectedMonth === 'ALL') {
+        stripEl.innerHTML = '';
+        return;
+      }
+
+      const monthAssets = allMatchingAssets.filter(asset => {
+        const iso = tryToIsoDate(asset.date_received);
+        return Boolean(iso && iso.startsWith(selectedMonth));
+      });
+      if (monthAssets.length === 0) {
+        stripEl.innerHTML = '';
+        return;
+      }
+
+      const [year, month] = selectedMonth.split('-').map(Number);
+      const label = `${DATE_MONTH_ABBR[month - 1]}-${year}`;
+      stripEl.innerHTML = `
+        <button type="button" class="vpms-month-chip active"
+          onclick="toggleFixedAssetsMonthChip('${selectedMonth}')"
+          title="Click to return to All Months">
+          <div class="vpms-month-chip-top">
+            <span><i class="fa-regular fa-calendar" style="margin-right:4px; opacity:0.75;"></i>${escapeHtml(label)}</span>
+            <span class="vpms-month-chip-total">${monthAssets.length} ${monthAssets.length === 1 ? 'Asset' : 'Assets'} &times;</span>
+          </div>
+          <div class="vpms-month-chip-sub">${formatCurrency(amountFor(monthAssets))} total value</div>
+        </button>
+      `;
     }
 
     function classifyVehiclePmsJob(records) {
