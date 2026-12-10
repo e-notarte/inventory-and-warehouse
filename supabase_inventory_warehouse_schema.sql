@@ -235,6 +235,7 @@ CREATE TABLE IF NOT EXISTS fixed_assets_registry (
     uom TEXT DEFAULT 'PCS',
     unit_cost NUMERIC(12,2) DEFAULT 0.00,
     total_amount NUMERIC(15,2) DEFAULT 0.00,
+    asset_classification TEXT,
     rr_id TEXT,
     rr_no VARCHAR(50),
     po_no VARCHAR(50),
@@ -246,6 +247,9 @@ CREATE TABLE IF NOT EXISTS fixed_assets_registry (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+ALTER TABLE fixed_assets_registry
+    ADD COLUMN IF NOT EXISTS asset_classification TEXT;
 
 -- 13. SERVICES REGISTRY (FROM RECEIVING REPORTS WITH ITEM TYPE = SERVICES)
 CREATE TABLE IF NOT EXISTS services_registry (
