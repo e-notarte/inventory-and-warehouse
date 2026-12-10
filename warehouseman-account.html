@@ -5048,6 +5048,7 @@
                     <th>Qty / UOM</th>
                     <th>Unit Cost</th>
                     <th>Total Value</th>
+                    <th>Fixed / Non-fixed</th>
                     <th style="text-align:center;">Actions</th>
                   </tr>
                 </thead>
@@ -7197,7 +7198,9 @@
         cfg.setList(list);
         if (!deferPersist) {
           localStorage.setItem(cfg.storageKey, JSON.stringify(list));
-          const mapper = target.key === 'vehicle_pms' ? mapVehiclePmsRecordToSb : mapCategoryRecordToSb;
+          const mapper = target.key === 'fixed_assets'
+            ? mapFixedAssetRecordToSb
+            : (target.key === 'vehicle_pms' ? mapVehiclePmsRecordToSb : mapCategoryRecordToSb);
           sbSyncBackground(() => sbUpsertRows(cfg.sbTable, [record], mapper, null, 'id'));
         }
         item.posted_created_new = false;
@@ -8848,7 +8851,7 @@
           } else if (table === 'fixed_assets_registry') {
             faRegistry.unshift(data);
             localStorage.setItem(FA_KEY, JSON.stringify(faRegistry));
-            sbSyncBackground(() => sbUpsertRows('fixed_assets_registry', [data], mapCategoryRecordToSb, null, 'id'));
+            sbSyncBackground(() => sbUpsertRows('fixed_assets_registry', [data], mapFixedAssetRecordToSb, null, 'id'));
           } else if (table === 'services_registry') {
             srvRegistry.unshift(data);
             localStorage.setItem(SRV_KEY, JSON.stringify(srvRegistry));
@@ -11205,6 +11208,7 @@
       const cfg = CATEGORY_REGISTRIES[registryKey];
       if (!cfg) return;
       const showItemCode = cfg.showItemCode !== false;
+      const columnCount = (showItemCode ? 10 : 9) + (registryKey === 'fixed_assets' ? 1 : 0);
       const tbody = document.getElementById(cfg.tbodyId);
       if (!tbody) return;
 
@@ -11254,7 +11258,7 @@
       if (list.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="${showItemCode ? 10 : 9}" style="text-align:center; padding:48px 20px; color:var(--text-muted);">
+            <td colspan="${columnCount}" style="text-align:center; padding:48px 20px; color:var(--text-muted);">
               <i class="fa-solid ${cfg.emptyIcon}" style="font-size:2rem; opacity:0.4; margin-bottom:10px; display:block; color:var(--accent);"></i>
               <strong style="font-size:0.95rem;">${escapeHtml(cfg.emptyTitle)}</strong>
               <div style="font-size:0.82rem; margin-top:4px;">${escapeHtml(cfg.emptyHint)}</div>
@@ -11289,6 +11293,16 @@
             <td>${escapeHtml(String(it.qty || 1))} ${escapeHtml(it.uom || 'PCS')}</td>
             <td>${formatCurrency(it.unit_cost || 0)}</td>
             <td><strong style="color:var(--success);">${formatCurrency(it.total_amount || 0)}</strong></td>
+            ${registryKey === 'fixed_assets' ? `
+              <td>
+                <select class="form-control-neat" style="min-width:180px; height:32px; padding:4px 8px; font-size:0.72rem;"
+                  aria-label="Fixed asset classification for ${escapeHtml(it.description || it.item_code || 'record')}"
+                  onchange="saveFixedAssetClassification(${escapeHtml(JSON.stringify(String(it.id)))}, this.value)">
+                  <option value="FIXED_ASSET_CAPEX" ${getFixedAssetClassification(it) === 'FIXED_ASSET_CAPEX' ? 'selected' : ''}>Fixed asset (CAPEX)</option>
+                  <option value="NON_FIXED_EXPENSE_OPEX" ${getFixedAssetClassification(it) === 'NON_FIXED_EXPENSE_OPEX' ? 'selected' : ''}>Non-fixed (Expense) (OPEX)</option>
+                </select>
+              </td>
+            ` : ''}
             <td style="text-align:center; white-space:nowrap;">
               ${registryKey === 'vehicle_pms' ? `
                 <button type="button" class="btn btn-outline btn-sm" onclick="openVehiclePmsAssignmentModal(${escapeHtml(JSON.stringify(String(it.id)))})" title="Assign this record to a vehicle" style="margin-right:4px;">
@@ -11316,6 +11330,35 @@
 
     function renderFixedAssetsTable() {
       renderCategoryRegistryTable('fixed_assets');
+    }
+
+    function getFixedAssetClassification(record) {
+      const classification = String(record.asset_classification || '');
+      if (classification === 'FIXED_ASSET_CAPEX' || classification === 'NON_FIXED_EXPENSE_OPEX') {
+        return classification;
+      }
+      return (Number(record.total_amount) || 0) >= 10000
+        ? 'FIXED_ASSET_CAPEX'
+        : 'NON_FIXED_EXPENSE_OPEX';
+    }
+
+    function saveFixedAssetClassification(id, classification) {
+      const validClassifications = ['FIXED_ASSET_CAPEX', 'NON_FIXED_EXPENSE_OPEX'];
+      const record = fixedAssets.find(asset => String(asset.id) === String(id));
+      if (!record || !validClassifications.includes(classification)) {
+        renderFixedAssetsTable();
+        return showSystemAlert('Unable to Update Classification', 'The selected fixed asset or classification is invalid.', false);
+      }
+
+      record.asset_classification = classification;
+      localStorage.setItem(FA_KEY, JSON.stringify(fixedAssets));
+      renderFixedAssetsTable();
+      sbSyncBackground(async () => {
+        const result = await sbUpsertRows('fixed_assets_registry', [record], mapFixedAssetRecordToSb, null, 'id');
+        if (result && result.ok === false) {
+          showSystemAlert('Cloud Sync Failed', result.error || 'The classification was saved locally but could not be synced to the cloud.', false);
+        }
+      });
     }
 
     function renderServicesTable() {
@@ -14146,6 +14189,13 @@
       };
     }
 
+    function mapFixedAssetRecordToSb(rec) {
+      return {
+        ...mapCategoryRecordToSb(rec),
+        asset_classification: getFixedAssetClassification(rec)
+      };
+    }
+
     function mapVehiclePmsRecordToSb(rec) {
       return {
         ...mapCategoryRecordToSb(rec),
@@ -14382,6 +14432,7 @@
       mapInventoryToSb,
       mapStocks2025ToSb,
       mapCategoryRecordToSb,
+      mapFixedAssetRecordToSb,
       mapVehiclePmsRecordToSb,
       mapPcvToSb
     };
@@ -15028,6 +15079,7 @@
           item_code: r.item_code || '',
           description: r.description || '',
           item_type: r.item_type || '',
+          ...(r.asset_classification ? { asset_classification: r.asset_classification } : {}),
           qty: Number(r.qty) || 1,
           uom: r.uom || 'PCS',
           unit_cost: Number(r.unit_cost) || 0,
@@ -15307,7 +15359,7 @@
         { label: 'Material Issuances', table: 'material_issuances', fn: () => sbUpsertRows('material_issuances', materialIssuances, mapMisToSbFull, mapMisToSbCore, 'id') },
         { label: 'On-Hand Inventory', table: 'on_hand_inventory', fn: () => sbUpsertRows('on_hand_inventory', inventoryItems, mapInventoryToSb, null, 'item_code') },
         { label: 'Stocks from 2025', table: 'stocks_2025', fn: () => sbUpsertRows('stocks_2025', stocks2025Items, mapStocks2025ToSb, null, 'id') },
-        { label: 'Fixed Asset Registry', table: 'fixed_assets_registry', fn: () => sbUpsertRows('fixed_assets_registry', fixedAssets, mapCategoryRecordToSb, null, 'id') },
+        { label: 'Fixed Asset Registry', table: 'fixed_assets_registry', fn: () => sbUpsertRows('fixed_assets_registry', fixedAssets, mapFixedAssetRecordToSb, null, 'id') },
         { label: 'Services Registry', table: 'services_registry', fn: () => sbUpsertRows('services_registry', serviceRecords, mapCategoryRecordToSb, null, 'id') },
         { label: 'Vehicle Repair & PMS Registry', table: 'vehicle_pms_registry', fn: () => sbUpsertRows('vehicle_pms_registry', vehiclePmsRecords, mapVehiclePmsRecordToSb, null, 'id') },
         { label: 'CAPEX Registry', table: 'capex_registry', fn: () => sbUpsertRows('capex_registry', capexRecords, mapCategoryRecordToSb, null, 'id') },
