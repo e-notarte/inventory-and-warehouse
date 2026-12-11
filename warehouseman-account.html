@@ -5248,6 +5248,10 @@
               routed registries.</p>
           </div>
           <div class="view-action-group">
+            <button type="button" class="btn btn-outline" onclick="printRrMasterfileKpi()"
+              title="Print Receiving Report Masterfile KPI Summary">
+              <i class="fa-solid fa-print"></i> Print KPI
+            </button>
             <button type="button" class="btn btn-primary" onclick="exportRrMasterfileCSV()">
               <i class="fa-solid fa-file-csv"></i> Export Masterfile CSV
             </button>
@@ -12547,14 +12551,12 @@
       }
     }
 
-    function renderRrMasterfileTable() {
-      const tbody = document.getElementById('rrMasterfileTableBody');
-      if (!tbody) return;
-
-      populateMonthFilterOptions('rrMasterfileMonthFilter', rrMasterfile, r => r.date);
+    function getFilteredRrMasterfileRecords() {
       const q = (document.getElementById('rrMasterfileSearchInput')?.value || '').toLowerCase().trim();
       const typeFilter = document.getElementById('rrMasterfileTypeFilter')?.value || 'ALL';
       const statusFilter = document.getElementById('rrMasterfileStatusFilter')?.value || 'ALL';
+      const monthFilter = document.getElementById('rrMasterfileMonthFilter')?.value || 'ALL';
+      const dateFilter = (document.getElementById('rrMasterfileDateFilter')?.value || '').trim();
 
       let list = rrMasterfile.slice();
       if (typeFilter === 'UNCLASSIFIED') {
@@ -12563,7 +12565,11 @@
         list = list.filter(r => normalizeItemType(r.item_type || r.expense_account || '') === typeFilter);
       }
       if (statusFilter !== 'ALL') {
-        list = list.filter(r => (r.backup_status || 'Active') === statusFilter);
+        list = list.filter(r => {
+          const isActive = receivingReports.some(x => String(x.id) === String(r.id));
+          const effectiveStatus = isActive ? 'Active' : (r.backup_status || 'Archived');
+          return effectiveStatus === statusFilter;
+        });
       }
       list = list.filter(r => matchesDateOrMonth(r.date, 'rrMasterfileDateFilter', 'rrMasterfileMonthFilter'));
       if (q) {
@@ -12582,6 +12588,15 @@
         );
       }
       list = sortByRecentDate(list, report => report.date);
+      return { list, filters: { q, typeFilter, statusFilter, monthFilter, dateFilter } };
+    }
+
+    function renderRrMasterfileTable() {
+      const tbody = document.getElementById('rrMasterfileTableBody');
+      if (!tbody) return;
+
+      populateMonthFilterOptions('rrMasterfileMonthFilter', rrMasterfile, r => r.date);
+      const { list } = getFilteredRrMasterfileRecords();
 
       const summaryEl = document.getElementById('rrMasterfileSummaryPill');
       if (summaryEl) {
@@ -12682,6 +12697,516 @@
         },
         { confirmText: 'Restore RR', isDanger: false, icon: 'fa-solid fa-rotate-left' }
       );
+    }
+
+    function printRrMasterfileKpi() {
+      const { list, filters } = getFilteredRrMasterfileRecords();
+      if (list.length === 0) {
+        showSystemAlert('No Records to Print', 'There are no Receiving Report Masterfile records matching the current filters to generate a KPI report.', false);
+        return;
+      }
+
+      const activeIdSet = new Set(receivingReports.map(x => String(x.id)));
+      let totalAmount = 0;
+      let activeCount = 0;
+      let archivedCount = 0;
+      let classifiedCount = 0;
+      let totalLineItems = 0;
+      let codedLineItems = 0;
+      const supplierMap = new Map();
+      const typeMap = new Map();
+      const monthMap = new Map();
+      const deptMap = new Map();
+
+      list.forEach(r => {
+        const amt = parseFloat(r.total_amount) || 0;
+        totalAmount += amt;
+
+        const isActive = activeIdSet.has(String(r.id));
+        const statusText = isActive ? 'Active' : (r.backup_status || 'Archived');
+        if (statusText === 'Active') activeCount++;
+        else archivedCount++;
+
+        const normType = normalizeItemType(r.item_type || r.expense_account || '');
+        const displayType = normType || 'Unclassified';
+        if (normType) classifiedCount++;
+        const targetInfo = getRegistryTargetForItemType(normType);
+        const routedLabel = r.routed_target || (targetInfo ? targetInfo.label : 'Unclassified');
+
+        const itemsArr = Array.isArray(r.items) && r.items.length > 0 ? r.items : [{ desc: r.items_desc || '', item_code: r.item_codes || '' }];
+        const lineCount = itemsArr.length;
+        const codedCount = itemsArr.filter(it => String(it.item_code || '').trim().length > 0).length;
+        totalLineItems += lineCount;
+        codedLineItems += codedCount;
+
+        // By Item Type
+        if (!typeMap.has(displayType)) {
+          typeMap.set(displayType, { type: displayType, routed: routedLabel, rrs: 0, lines: 0, amount: 0 });
+        }
+        const tEntry = typeMap.get(displayType);
+        tEntry.rrs++;
+        tEntry.lines += lineCount;
+        tEntry.amount += amt;
+
+        // By Month
+        const iso = tryToIsoDate(r.date);
+        const ym = (iso && iso.length >= 7) ? iso.slice(0, 7) : 'UNKNOWN';
+        if (!monthMap.has(ym)) {
+          let mLabel = 'Undated';
+          if (ym !== 'UNKNOWN') {
+            const [y, m] = ym.split('-').map(Number);
+            mLabel = `${DATE_MONTH_ABBR[m - 1]}-${y}`;
+          }
+          monthMap.set(ym, { ym, label: mLabel, rrs: 0, active: 0, archived: 0, lines: 0, amount: 0 });
+        }
+        const mEntry = monthMap.get(ym);
+        mEntry.rrs++;
+        if (statusText === 'Active') mEntry.active++;
+        else mEntry.archived++;
+        mEntry.lines += lineCount;
+        mEntry.amount += amt;
+
+        // By Supplier
+        const suppName = String(r.supplier_name || 'Unspecified Supplier').trim() || 'Unspecified Supplier';
+        const suppKey = suppName.toUpperCase();
+        if (!supplierMap.has(suppKey)) {
+          supplierMap.set(suppKey, { name: suppName, rrs: 0, amount: 0 });
+        }
+        const sEntry = supplierMap.get(suppKey);
+        sEntry.rrs++;
+        sEntry.amount += amt;
+
+        // By Project / Department
+        const locLabel = [r.project, r.department].filter(Boolean).join(' • ') || 'Head Office • Admin';
+        const locKey = locLabel.toUpperCase();
+        if (!deptMap.has(locKey)) {
+          deptMap.set(locKey, { name: locLabel, rrs: 0, amount: 0 });
+        }
+        const dEntry = deptMap.get(locKey);
+        dEntry.rrs++;
+        dEntry.amount += amt;
+      });
+
+      const avgPerRr = list.length > 0 ? totalAmount / list.length : 0;
+      const classificationPct = list.length > 0 ? ((classifiedCount / list.length) * 100).toFixed(1) : '0.0';
+      const codingPct = totalLineItems > 0 ? ((codedLineItems / totalLineItems) * 100).toFixed(1) : '0.0';
+      const datedMonthsCount = Array.from(monthMap.values()).filter(m => m.ym !== 'UNKNOWN').length;
+      const avgRrsPerMonth = datedMonthsCount > 0 ? (list.length / datedMonthsCount).toFixed(1).replace(/\.0$/, '') : String(list.length);
+
+      const typeRows = Array.from(typeMap.values()).sort((a, b) => b.amount - a.amount);
+      const monthRows = Array.from(monthMap.values()).sort((a, b) => {
+        if (a.ym === 'UNKNOWN') return 1;
+        if (b.ym === 'UNKNOWN') return -1;
+        return b.ym.localeCompare(a.ym);
+      });
+      const topSuppliers = Array.from(supplierMap.values()).sort((a, b) => b.amount - a.amount).slice(0, 10);
+      const topDepts = Array.from(deptMap.values()).sort((a, b) => b.amount - a.amount).slice(0, 10);
+
+      let periodScope = 'All Months';
+      if (filters.dateFilter) {
+        periodScope = `Date: ${filters.dateFilter}`;
+      } else if (filters.monthFilter && filters.monthFilter !== 'ALL') {
+        const [y, m] = filters.monthFilter.split('-').map(Number);
+        periodScope = `${DATE_MONTH_ABBR[m - 1]}-${y}`;
+      }
+      const typeScope = filters.typeFilter === 'ALL' ? 'All Item Types' : filters.typeFilter;
+      const statusScope = filters.statusFilter === 'ALL' ? 'All Backup Status' : filters.statusFilter;
+      const generatedAt = new Date().toLocaleString('en-US', {
+        year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      });
+
+      const baseHref = window.location.href.replace(/[^/]*$/, '');
+      const printHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RR Masterfile KPI Summary — R-II Builders, Inc.</title>
+  <base href="${escapeHtml(baseHref)}">
+  <style>
+    @page { size: landscape; margin: 10mm 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 18px 22px;
+      font-size: 11px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .kpi-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .kpi-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: #172e54;
+    }
+    .kpi-btn.secondary { background: #64748b; }
+    .banner-img { display: block; width: 100%; height: auto; max-height: 36px; object-fit: fill; }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 4px 10px;
+      border-bottom: 2px solid #172e54;
+      margin-bottom: 12px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 42px; width: auto; object-fit: contain; }
+    .report-title { font-size: 16px; font-weight: 800; color: #172e54; margin: 0; letter-spacing: 0.3px; }
+    .report-sub { font-size: 10.5px; color: #475569; margin-top: 2px; }
+    .scope-meta { text-align: right; font-size: 10px; color: #334155; line-height: 1.5; }
+    .scope-meta strong { color: #172e54; }
+    .kpi-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #172e54;
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #f8fafc;
+    }
+    .kpi-card.accent { border-top-color: #f59e0b; }
+    .kpi-card.success { border-top-color: #059669; }
+    .kpi-card-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+    .kpi-card-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 3px 0 2px;
+    }
+    .kpi-card.success .kpi-card-val { color: #047857; }
+    .kpi-card-sub { font-size: 9.5px; color: #475569; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: start;
+    }
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #172e54;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 0 0 6px;
+      padding-left: 7px;
+      border-left: 3px solid #f59e0b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #cbd5e1;
+      font-size: 10px;
+    }
+    thead th {
+      background: #172e54;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 5px 7px;
+      border: 1px solid #172e54;
+    }
+    tbody td {
+      padding: 4.5px 7px;
+      border: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tfoot td {
+      padding: 5.5px 7px;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #0f172a;
+      border: 1px solid #bae6fd;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ctr { text-align: center; }
+    .sigs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      margin: 18px 8px 12px;
+      break-inside: avoid;
+    }
+    .sig-lbl { font-size: 10px; color: #475569; margin-bottom: 24px; }
+    .sig-line { border-top: 1px solid #334155; padding-top: 4px; text-align: center; }
+    .sig-name { font-weight: 800; font-size: 10.5px; color: #0f172a; }
+    .sig-role { font-size: 9.5px; color: #64748b; }
+    @media print {
+      body { padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kpi-toolbar no-print">
+    <button type="button" class="kpi-btn" onclick="window.print()">Print KPI Report</button>
+    <button type="button" class="kpi-btn secondary" onclick="window.close()">Close</button>
+    <span style="color:#64748b; font-size:11px;">Landscape A4/Letter recommended. Press Ctrl+P or click Print KPI Report.</span>
+  </div>
+
+  <img src="header.png" alt="" class="banner-img" onerror="this.style.display='none'">
+
+  <div class="header-row">
+    <div class="brand-left">
+      <img src="RII_Logo.png" alt="R-II Builders, Inc." onerror="this.style.display='none'">
+      <div>
+        <h1 class="report-title">RECEIVING REPORT MASTERFILE — KPI SUMMARY</h1>
+        <div class="report-sub">R-II Builders, Inc. &bull; Inventory &amp; Warehouse Management System</div>
+      </div>
+    </div>
+    <div class="scope-meta">
+      <div><strong>Period:</strong> ${escapeHtml(periodScope)} &nbsp;|&nbsp; <strong>Type:</strong> ${escapeHtml(typeScope)}</div>
+      <div><strong>Status:</strong> ${escapeHtml(statusScope)}${filters.q ? ` &nbsp;|&nbsp; <strong>Search:</strong> "${escapeHtml(filters.q)}"` : ''}</div>
+      <div><strong>Generated:</strong> ${escapeHtml(generatedAt)}</div>
+    </div>
+  </div>
+
+  <div class="kpi-cards">
+    <div class="kpi-card">
+      <div class="kpi-card-label">Total Receiving Reports</div>
+      <div class="kpi-card-val">${list.length.toLocaleString()}</div>
+      <div class="kpi-card-sub">${activeCount.toLocaleString()} Active &bull; ${archivedCount.toLocaleString()} Archived</div>
+    </div>
+    <div class="kpi-card success">
+      <div class="kpi-card-label">Total Received Amount</div>
+      <div class="kpi-card-val">${formatCurrency(totalAmount)}</div>
+      <div class="kpi-card-sub">Avg ${formatCurrency(avgPerRr)} / RR</div>
+    </div>
+    <div class="kpi-card accent">
+      <div class="kpi-card-label">Line Items &amp; Coding Rate</div>
+      <div class="kpi-card-val">${codingPct}%</div>
+      <div class="kpi-card-sub">${codedLineItems.toLocaleString()} / ${totalLineItems.toLocaleString()} items coded</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Classification Rate</div>
+      <div class="kpi-card-val">${classificationPct}%</div>
+      <div class="kpi-card-sub">${classifiedCount.toLocaleString()} / ${list.length.toLocaleString()} RRs classified</div>
+    </div>
+    <div class="kpi-card accent">
+      <div class="kpi-card-label">Suppliers &amp; Monthly Pace</div>
+      <div class="kpi-card-val">${supplierMap.size.toLocaleString()} Vendors</div>
+      <div class="kpi-card-sub">Avg ${avgRrsPerMonth} RRs/mo (${datedMonthsCount} ${datedMonthsCount === 1 ? 'mo' : 'mos'})</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h2 class="sec-title">Breakdown by Item Type &amp; Routed Registry</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Item Type</th>
+            <th>Routed Target</th>
+            <th class="ctr">RRs</th>
+            <th class="ctr">Lines</th>
+            <th class="num">Total Amount</th>
+            <th class="num">% Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${typeRows.map(t => {
+            const share = totalAmount > 0 ? ((t.amount / totalAmount) * 100).toFixed(1) : '0.0';
+            return `
+              <tr>
+                <td><strong>${escapeHtml(t.type)}</strong></td>
+                <td>${escapeHtml(t.routed)}</td>
+                <td class="ctr">${t.rrs.toLocaleString()}</td>
+                <td class="ctr">${t.lines.toLocaleString()}</td>
+                <td class="num">${formatCurrency(t.amount)}</td>
+                <td class="num">${share}%</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">TOTAL</td>
+            <td class="ctr">${list.length.toLocaleString()}</td>
+            <td class="ctr">${totalLineItems.toLocaleString()}</td>
+            <td class="num">${formatCurrency(totalAmount)}</td>
+            <td class="num">100.0%</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="sec-title">Monthly Receiving Volume &amp; Spend</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="ctr">RRs</th>
+            <th class="ctr">Active</th>
+            <th class="ctr">Archived</th>
+            <th class="ctr">Lines</th>
+            <th class="num">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${monthRows.map(m => `
+            <tr>
+              <td><strong>${escapeHtml(m.label)}</strong></td>
+              <td class="ctr">${m.rrs.toLocaleString()}</td>
+              <td class="ctr">${m.active.toLocaleString()}</td>
+              <td class="ctr">${m.archived.toLocaleString()}</td>
+              <td class="ctr">${m.lines.toLocaleString()}</td>
+              <td class="num">${formatCurrency(m.amount)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL (${monthRows.length})</td>
+            <td class="ctr">${list.length.toLocaleString()}</td>
+            <td class="ctr">${activeCount.toLocaleString()}</td>
+            <td class="ctr">${archivedCount.toLocaleString()}</td>
+            <td class="ctr">${totalLineItems.toLocaleString()}</td>
+            <td class="num">${formatCurrency(totalAmount)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2-eq">
+    <div>
+      <h2 class="sec-title">Top 10 Suppliers by Received Value</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28px;" class="ctr">#</th>
+            <th>Supplier Name</th>
+            <th class="ctr">RRs</th>
+            <th class="num">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${topSuppliers.map((s, i) => `
+            <tr>
+              <td class="ctr">${i + 1}</td>
+              <td>${escapeHtml(s.name)}</td>
+              <td class="ctr">${s.rrs.toLocaleString()}</td>
+              <td class="num">${formatCurrency(s.amount)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2 class="sec-title">Top Projects / Departments by Received Value</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28px;" class="ctr">#</th>
+            <th>Project / Department</th>
+            <th class="ctr">RRs</th>
+            <th class="num">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${topDepts.map((d, i) => `
+            <tr>
+              <td class="ctr">${i + 1}</td>
+              <td>${escapeHtml(d.name)}</td>
+              <td class="ctr">${d.rrs.toLocaleString()}</td>
+              <td class="num">${formatCurrency(d.amount)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sigs">
+    <div>
+      <div class="sig-lbl">Prepared by:</div>
+      <div class="sig-line">
+        <div class="sig-name">Mark Edgar Tomagan</div>
+        <div class="sig-role">Inventory Staff</div>
+      </div>
+    </div>
+    <div>
+      <div class="sig-lbl">Reviewed by:</div>
+      <div class="sig-line">
+        <div class="sig-name">Emmanuel Notarte</div>
+        <div class="sig-role">Admin Officer</div>
+      </div>
+    </div>
+    <div>
+      <div class="sig-lbl">Approved by:</div>
+      <div class="sig-line">
+        <div class="sig-name">Clarisa P. Lasam</div>
+        <div class="sig-role">Admin Supervisor</div>
+      </div>
+    </div>
+  </div>
+
+  <img src="bottom.png" alt="" class="banner-img" onerror="this.style.display='none'">
+</body>
+</html>`;
+
+      const win = window.open('', '_blank', 'width=1160,height=800');
+      if (win) {
+        win.document.open();
+        win.document.write(printHtml);
+        win.document.close();
+        win.focus();
+        setTimeout(() => {
+          try { win.print(); } catch (_) { }
+        }, 450);
+      } else {
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+        iframe.contentDocument.open();
+        iframe.contentDocument.write(printHtml);
+        iframe.contentDocument.close();
+        iframe.contentWindow.focus();
+        setTimeout(() => {
+          try { iframe.contentWindow.print(); } catch (_) { }
+          setTimeout(() => iframe.remove(), 60000);
+        }, 450);
+      }
     }
 
     function exportRrMasterfileCSV() {
