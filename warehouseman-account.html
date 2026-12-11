@@ -12543,10 +12543,6 @@
 
       localStorage.setItem(RR_MASTERFILE_KEY, JSON.stringify(rrMasterfile));
       if (!skipRemote && rrMasterfile.length > 0) {
-        sbSyncBackground(() => sbUpsertRows('rr_masterfile_registry', rrMasterfile, mapRrMasterfileToSb, null, 'id'));
-      }
-      if (showAlert) {
-        renderAll();
         showSystemAlert('Masterfile Backup Synced', `Backed up ${syncedCount} active Receiving Report(s). Total Masterfile archive: ${rrMasterfile.length} record(s).`, true);
       }
     }
